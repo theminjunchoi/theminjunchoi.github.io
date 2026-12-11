@@ -3,7 +3,7 @@ const { title, description, author, info, siteUrl } = metaConfig
 
 
 module.exports = {
-  pathPrefix: "/minjun.blog",
+  pathPrefix: "/blog.minjunchoi.dev",
   siteMetadata: metaConfig,
 
   plugins: [

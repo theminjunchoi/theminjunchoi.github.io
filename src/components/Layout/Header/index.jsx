@@ -193,9 +193,9 @@ const Header = ({ toggleTheme }) => {
           <Link to="/series" style={{ textDecoration: "none" }}>
             <NavLink active={isActive("/series")}>Series</NavLink>
           </Link>
-          <Link to="/about" style={{ textDecoration: "none" }}>
+          <a href="https://minjunchoi.dev" style={{ textDecoration: "none" }}>
             <NavLink active={isActive("/about")}>About</NavLink>
-          </Link>
+          </a>
         </NavLinks>
 
         <Actions>

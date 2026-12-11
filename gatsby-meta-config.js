@@ -1,8 +1,8 @@
 module.exports = {
-  title: `minjun.blog`,
+  title: `blog.minjunchoi.dev`,
   description: "안녕하세요, 최민준입니다 :)", 
   language: `ko`,
-  siteUrl: "https://minjun.blog/",
+  siteUrl: "https://blog.minjunchoi.dev/",
   writer: "MJ",
   author: {
     name: `최민준`,
