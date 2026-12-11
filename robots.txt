@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://minjun.blog/sitemap-index.xml
-Host: https://minjun.blog
+Sitemap: https://blog.minjunchoi.dev/sitemap-index.xml
+Host: https://blog.minjunchoi.dev
