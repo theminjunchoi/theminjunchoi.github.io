@@ -31,7 +31,7 @@ const Footer = () => {
   return (
     <FooterWrapper>
       <FooterInner>
-        <span>© {currentYear} blog.minjunchoi.dev · written by 최민준</span>
+        <span>© {currentYear} blog.minjunchoi.dev · written by Minjun Choi</span>
       </FooterInner>
     </FooterWrapper>
   )

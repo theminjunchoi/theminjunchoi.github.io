@@ -43,14 +43,6 @@ const SectionLabel = styled.span`
   letter-spacing: 0.14em;
 `
 
-/* bold heading */
-const SectionHeading = styled.span`
-  font-size: ${props => props.theme.font.h2};
-  font-weight: 700;
-  color: ${props => props.theme.colors.text};
-  letter-spacing: -0.018em;
-`
-
 /* JetBrains Mono link, bottom border on hover */
 const SectionActionLink = styled(Link)`
   font-family: "JetBrains Mono", monospace;
@@ -324,7 +316,6 @@ const BlogIndex = ({ data }) => {
         <SectionHead>
           <SectionTitle>
             <SectionLabel>/ latest</SectionLabel>
-            <SectionHeading>최근 글</SectionHeading>
           </SectionTitle>
           <SectionActionLink to="/posts">View all &nbsp;→</SectionActionLink>
         </SectionHead>
@@ -389,7 +380,6 @@ const BlogIndex = ({ data }) => {
         <SectionHead>
           <SectionTitle>
             <SectionLabel>/ popular</SectionLabel>
-            <SectionHeading>인기 있는 글</SectionHeading>
           </SectionTitle>
           <SectionActionStatic>curated</SectionActionStatic>
         </SectionHead>
@@ -401,7 +391,6 @@ const BlogIndex = ({ data }) => {
         <SectionHead>
           <SectionTitle>
             <SectionLabel>/ archive</SectionLabel>
-            <SectionHeading>전체 기록</SectionHeading>
           </SectionTitle>
           <SectionActionStatic>{posts.length} writings</SectionActionStatic>
         </SectionHead>

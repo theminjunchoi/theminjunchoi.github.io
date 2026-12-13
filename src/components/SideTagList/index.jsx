@@ -31,10 +31,10 @@ const TagItem = styled.li`
 const SideTagList = ({ tags, postCount }) => {
   return (
     <div>
-      <Title>태그 목록</Title>
+      <Title>Tags</Title>
       <ul>
         <TagItem>
-          <Link to="/posts">전체 ({postCount})</Link>
+          <Link to="/posts">All ({postCount})</Link>
         </TagItem>
         {_.map(tags, tag => (
           <TagItem key={tag.fieldValue}>

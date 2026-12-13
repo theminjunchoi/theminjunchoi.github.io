@@ -15,6 +15,7 @@ import PostList from "components/PostList"
 import VerticleSpace from "components/VerticalSpace"
 
 import { title, description, siteUrl } from "../../gatsby-meta-config"
+import pluralize from "utils/pluralize"
 
 const TagListWrapper = styled.div`
   margin-top: 20px;
@@ -69,13 +70,13 @@ const TagsPage = ({ data }) => {
       <TagListWrapper>
         {selected ? (
           <Title size="sm">
-          #{selected}에 {filteredPosts.length}개의 글이 있습니다.
+          {pluralize(filteredPosts.length, "post")} tagged #{selected}
           </Title>
 
           
           ) : (
           <Title size="sm">
-            총 {tags.length}개의 tag{tags.length > 1 && "s"}가 있습니다.
+            {pluralize(tags.length, "tag")}
           </Title>
         )}
 

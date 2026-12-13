@@ -182,7 +182,7 @@ const Footer = ({ previous, next, title }) => {
         >
           <PostNavLabel>← Previous</PostNavLabel>
           <PostNavTitle>
-            {previous ? previous?.frontmatter?.title : "첫 번째 글입니다"}
+            {previous ? previous?.frontmatter?.title : "No previous post"}
           </PostNavTitle>
         </PostNavCard>
 
@@ -194,7 +194,7 @@ const Footer = ({ previous, next, title }) => {
         >
           <PostNavLabel>Next →</PostNavLabel>
           <PostNavTitle>
-            {next ? next?.frontmatter?.title : "마지막 글입니다"}
+            {next ? next?.frontmatter?.title : "No next post"}
           </PostNavTitle>
         </PostNavCard>
       </PostNav>

@@ -9,6 +9,7 @@ import PostList from "components/PostList"
 import VerticalSpace from "components/VerticalSpace"
 
 import { title, description, siteUrl } from "../../gatsby-meta-config"
+import pluralize from "utils/pluralize"
 
 const PostsCount = styled.p`
     margin-bottom: 25.6px;
@@ -40,7 +41,7 @@ const AllPage = ({ data }) => {
     <Layout>
         <SEO title={title} description={description} url={siteUrl} />
         <VerticalSpace size={48} />
-        <PostsCount>총 {posts.length}개의 글이 있습니다</PostsCount>
+        <PostsCount>{pluralize(posts.length, "post")}</PostsCount>
         <PostList postList={posts} />
     </Layout>
   )
@@ -66,8 +67,8 @@ export const pageQuery = graphql`
           slug
         }
         frontmatter {
-          date(formatString: "YYYY년 MM월 DD일 HH:MM")
-          updated(formatString: "YYYY년 MM월 DD일 HH:MM")
+          date(formatString: "MMMM DD, YYYY")
+          updated(formatString: "MMMM DD, YYYY")
           title
           description
           tags

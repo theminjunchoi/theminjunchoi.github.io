@@ -12,6 +12,7 @@ import {
   linkHover,
   chipHoverSubtle,
 } from "assets/theme/mixins"
+import pluralize from "utils/pluralize"
 
 /* ── Series List ─────────────────────────────────────── */
 
@@ -230,7 +231,7 @@ const SeriesCard = ({ series, index }) => {
       <SeriesContent>
         <SeriesTop>
           <SeriesIndex>{String(index + 1).padStart(2, "0")}</SeriesIndex>
-          <SeriesCount>{count}편</SeriesCount>
+          <SeriesCount>{pluralize(count, "post")}</SeriesCount>
           {rangeStart && <SeriesRange>{rangeLabel(rangeStart, rangeEnd)}</SeriesRange>}
         </SeriesTop>
 
@@ -246,18 +247,18 @@ const SeriesCard = ({ series, index }) => {
           </TagRow>
         )}
 
-        <SeriesCta>시리즈 보기 →</SeriesCta>
+        <SeriesCta>View series →</SeriesCta>
       </SeriesContent>
 
       <SeriesPreview>
-        <SeriesPreviewLabel>글 목록 ({count})</SeriesPreviewLabel>
+        <SeriesPreviewLabel>Posts ({count})</SeriesPreviewLabel>
         {previewPosts.map((post, i) => (
           <PreviewItem key={post.slug} to={post.slug}>
             <PreviewNum>{String(i + 1).padStart(2, "0")}</PreviewNum>
             <span>{post.title}</span>
           </PreviewItem>
         ))}
-        {remaining > 0 && <PreviewMore>+{remaining}편 더 →</PreviewMore>}
+        {remaining > 0 && <PreviewMore>+{remaining} more →</PreviewMore>}
       </SeriesPreview>
     </SeriesCardWrapper>
   )
@@ -304,7 +305,7 @@ const SeriesPage = ({ data }) => {
 
       <PageHeader
         eyebrow="/ series · longform"
-        title="시리즈"
+        title="Series"
         counter={`${seriesList.length} series`}
         mb="40px"
       />
@@ -338,9 +339,9 @@ export const pageQuery = graphql`
           slug
         }
         frontmatter {
-          date(formatString: "YYYY년 MM월 DD일 HH:MM")
+          date(formatString: "MMMM DD, YYYY")
           rawDate: date(formatString: "YYYY-MM-DD")
-          updated(formatString: "YYYY년 MM월 DD일 HH:MM")
+          updated(formatString: "MMMM DD, YYYY")
           title
           tags
           series

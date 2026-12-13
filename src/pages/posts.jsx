@@ -8,6 +8,7 @@ import Layout from "components/Layout"
 import ArchiveList from "components/ArchiveList"
 import PageHeader from "components/PageHeader"
 import { title, description, siteUrl } from "../../gatsby-meta-config"
+import pluralize from "utils/pluralize"
 
 /* ── Filter Bar ──────────────────────────────────────── */
 
@@ -71,17 +72,17 @@ const PostsPage = ({ data, location }) => {
 
       <PageHeader
         eyebrow="/ posts · archive"
-        title="모든 글"
+        title="All posts"
         counter={
           selectedTag
-            ? `#${selectedTag} — ${filteredPosts.length}개의 글`
-            : `전체 ${filteredPosts.length}개의 글`
+            ? `#${selectedTag} — ${pluralize(filteredPosts.length, "post")}`
+            : pluralize(filteredPosts.length, "post")
         }
       />
 
       <FilterBar>
         <FilterChip $active={!selectedTag} onClick={() => handleChip("")}>
-          전체
+          All
         </FilterChip>
         {tags.map(tag => (
           <FilterChip

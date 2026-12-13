@@ -5,10 +5,10 @@ module.exports = {
   siteUrl: "https://blog.minjunchoi.dev/",
   writer: "MJ",
   author: {
-    name: `최민준`,
+    name: `Minjun Choi`,
     bio: {
-      role: `개발자`,
-      description: ['재밌는 것을 만드는', '공상과 상상을 즐기는'],
+      role: `Engineer`,
+      description: ['Building LLM inference systems.'],
       thumbnail: 'sample.png', // Path to the image in the 'asset' folder
     },
   },

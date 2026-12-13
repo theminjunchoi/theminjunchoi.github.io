@@ -49,8 +49,8 @@ export const pageQuery = graphql`
         }
         frontmatter {
           rawDate: date(formatString: "MMMM DD, YYYY")
-          date(formatString: "YYYY년 MM월 DD일")
-          updated(formatString: "YYYY년 MM월 DD일")
+          date(formatString: "MMMM DD, YYYY")
+          updated(formatString: "MMMM DD, YYYY")
           title
           tags
         }

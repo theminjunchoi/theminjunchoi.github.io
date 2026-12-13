@@ -257,7 +257,7 @@ const PopularPosts = ({ allPosts }) => {
   }
 
   if (popularPosts.length === 0) {
-    return <EmptyText>아직 방문 기록이 없어요</EmptyText>
+    return <EmptyText>No visits yet</EmptyText>
   }
 
   return (

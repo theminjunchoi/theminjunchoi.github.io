@@ -127,7 +127,7 @@ const Toc = ({ items, articleOffset }) => {
     <RevealOnScroll revealAt={revealAt} reverse>
       <TocWrapper stick={y > articleOffset - STICK_OFFSET}>
         <div>
-          <TocLabel>목차</TocLabel>
+          <TocLabel>Contents</TocLabel>
           <TocList>
             {items.map((item, i) => (
               <ParagraphTitle
