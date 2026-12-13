@@ -1,6 +1,5 @@
 import React from "react"
 import styled, { keyframes, useTheme } from "styled-components"
-import ReactRotatingText from "react-rotating-text"
 import { siteUrl, links } from "../../../gatsby-meta-config"
 import { FaGithub, FaLinkedin, FaInstagram } from "react-icons/fa"
 import { FaXTwitter, FaRegEnvelope } from "react-icons/fa6"
@@ -8,12 +7,6 @@ import { FaXTwitter, FaRegEnvelope } from "react-icons/fa6"
 const fadeSlideUp = keyframes`
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0);    }
-`
-
-const blink = keyframes`
-  0%   { opacity: 0; }
-  50%  { opacity: 1; }
-  100% { opacity: 0; }
 `
 
 const profileImageRoot =
@@ -125,33 +118,30 @@ const TextContent = styled.div`
   animation: ${fadeSlideUp} 0.55s 0.1s ease both;
 `
 
-const IntroText = styled.h1`
+const Name = styled.h1`
   font-family: 'Noto Sans KR', sans-serif;
-  font-weight: 200;
-  font-size: 21px;
-  line-height: 1.32;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   color: ${props => props.theme.colors.text};
-  word-break: keep-all;
-  letter-spacing: -0.012em;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-
-  strong { font-weight: 700; }
-
-  .react-rotating-text-cursor {
-    animation: ${blink} 0.8s cubic-bezier(0.68, 0.01, 0.01, 0.99) 0s infinite;
-  }
 
   @media (min-width: 768px) {
-    font-size: 28px;
-    line-height: 1.32;
+    font-size: 40px;
   }
 `
 
-const HeroLine = styled.span`
-  display: block;
-  min-height: 1.32em;
+const Tagline = styled.p`
+  margin: -6px 0 0;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.4;
+  color: ${props => props.theme.colors.secondaryText};
+
+  @media (min-width: 768px) {
+    font-size: 20px;
+  }
 `
 
 /* ── Social links ─────────────────────────────────────── */
@@ -213,7 +203,6 @@ const SocialLink = ({ link, children }) => {
 function Info({ author }) {
   if (!author) return null
   const theme = useTheme()
-  const { bio, name } = author
   const { github, linkedIn, instagram, x, email } = links
 
   return (
@@ -221,11 +210,8 @@ function Info({ author }) {
       <DotGrid />
       <ContentRow>
         <TextContent>
-          <IntroText>
-            <HeroLine>안녕하세요.</HeroLine>
-            <HeroLine><ReactRotatingText items={bio.description} /></HeroLine>
-            <HeroLine>{bio.role} <strong>{name}</strong>입니다.</HeroLine>
-          </IntroText>
+          <Name>Minjun Choi</Name>
+          <Tagline>Building LLM inference systems.</Tagline>
 
           <SocialRow>
             <SocialLink link={github}><FaGithub /></SocialLink>
