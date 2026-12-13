@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title><![CDATA[RSS Feed of blog.minjunchoi.dev]]></title><description><![CDATA[안녕하세요, 최민준입니다 :)]]></description><link>https://blog.minjunchoi.dev</link><generator>GatsbyJS</generator><lastBuildDate>Sun, 13 Dec 2026 05:57:31 GMT</lastBuildDate><item><title><![CDATA[ZzolBot에 자체 모델 붙이기: GPU 없는 서버에서 LLM 서빙하기]]></title><description><![CDATA[지난 글까지 해서 모델 쪽 작업은 얼추 마무리가 됐다. 그때까지는 모델은 노트북에만 있었고 실제 운영 환경에서 ZzolBot은 계속 Gemini API를 사용하고 있었다. 이번 글은 튜닝했던 그 모델을 ARM…]]></description><link>https://blog.minjunchoi.dev/zzolbot_deploy/</link><guid isPermaLink="false">https://blog.minjunchoi.dev/zzolbot_deploy/</guid><pubDate>Fri, 09 Oct 2026 04:23:52 GMT</pubDate><content:encoded>&lt;p&gt;&lt;a href=&quot;/zzolbot_measurement_limits&quot; data-wiki-link=&quot;true&quot;&gt;지난 글&lt;/a&gt;까지 해서 모델 쪽 작업은 얼추 마무리가 됐다. 그때까지는 모델은 노트북에만 있었고 실제 운영 환경에서 ZzolBot은 계속 Gemini API를 사용하고 있었다. 이번 글은 튜닝했던 그 모델을 ARM 서버에 올려 운영 봇 옆에 붙이기까지의 과정이다.&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title><![CDATA[RSS Feed of blog.minjunchoi.dev]]></title><description><![CDATA[안녕하세요, 최민준입니다 :)]]></description><link>https://blog.minjunchoi.dev</link><generator>GatsbyJS</generator><lastBuildDate>Sun, 13 Dec 2026 06:05:31 GMT</lastBuildDate><item><title><![CDATA[ZzolBot에 자체 모델 붙이기: GPU 없는 서버에서 LLM 서빙하기]]></title><description><![CDATA[지난 글까지 해서 모델 쪽 작업은 얼추 마무리가 됐다. 그때까지는 모델은 노트북에만 있었고 실제 운영 환경에서 ZzolBot은 계속 Gemini API를 사용하고 있었다. 이번 글은 튜닝했던 그 모델을 ARM…]]></description><link>https://blog.minjunchoi.dev/zzolbot_deploy/</link><guid isPermaLink="false">https://blog.minjunchoi.dev/zzolbot_deploy/</guid><pubDate>Fri, 09 Oct 2026 04:23:52 GMT</pubDate><content:encoded>&lt;p&gt;&lt;a href=&quot;/zzolbot_measurement_limits&quot; data-wiki-link=&quot;true&quot;&gt;지난 글&lt;/a&gt;까지 해서 모델 쪽 작업은 얼추 마무리가 됐다. 그때까지는 모델은 노트북에만 있었고 실제 운영 환경에서 ZzolBot은 계속 Gemini API를 사용하고 있었다. 이번 글은 튜닝했던 그 모델을 ARM 서버에 올려 운영 봇 옆에 붙이기까지의 과정이다.&lt;/p&gt;
 &lt;h2&gt;바로 올리면 안되나&lt;/h2&gt;
 &lt;p&gt;옮기기 전에 확인할 게 셋이었다. 먼저 맥에서만 도는 학습 결과물을 서버용으로 바꾸는 과정에서 티 안 나게 망가질 수 있다. 또 무료 티어 서버라 자리가 넉넉하지 않아서 모델을 얼마나 줄일 수 있는지 봐야했고, 마지막으로 운영 중인 봇에 어떻게 붙일지 정해야 한다.&lt;/p&gt;
 &lt;p&gt;잘 돌고 있는 봇을 새 모델로 바로 갈아끼우기엔 불안한 감이 있었다. 33종에서 Gemini와 2점 차이는 구별되지 않는 수준이었고 실제 알림에서는 더 나쁠 수도 있었다. 그래서 둘 다 부르되 Slack에는 Gemini 답만 올리고 로컬 모델의 답은 기록만 하기로 했다. 이렇게 기존 모델 옆에서 같이 돌리며 비교만 하는 구성을 shadow라고 부른다.&lt;/p&gt;
@@ -7622,14 +7622,14 @@ ttl_jitter = &quot;안전거리&quot;           # 연쇄 추돌 방지&lt;/code&
 &lt;h2&gt;앞으로는?&lt;/h2&gt;
 &lt;p&gt;우테코는 분명 열정 있는 사람들이 모인 좋은 환경이다. 근데 매일 이 안에서만 생활하다 보니, 어느 순간부터 내 성장 기준이 자연스레 이 내부로만 한정된 느낌이 들었다.&lt;/p&gt;
 &lt;p&gt;공부를 하면 할수록 우테코가 모든 걸 해결해주진 않는다는 사실을 체감하고 있다. 방향은 제시해줄 수 있어도, 성장은 결국 내 몫이고, 우테코가 제시해주는 그 방향조차 그리 대단한 게 아님을 느끼고 있다.&lt;/p&gt;
-&lt;p&gt;이제는 좀 더 바깥으로 시야를 넓히고 싶다. 우테코 밖의 사람들과도 부딪히면서, 좀 더 객관적으로 메타인지를 해야하지 않을까.&lt;/p&gt;</content:encoded></item><item><title><![CDATA[README]]></title><description><![CDATA[😄 Introduction Hi, I'm Minjun. I work on LLM inference systems, mostly on how the KV cache is stored and moved. I wrote and maintain pygrpc…]]></description><link>https://blog.minjunchoi.dev/readme/</link><guid isPermaLink="false">https://blog.minjunchoi.dev/readme/</guid><pubDate>Mon, 01 Jan 2024 22:38:31 GMT</pubDate><content:encoded>&lt;h2&gt;😄 Introduction&lt;/h2&gt;
+&lt;p&gt;이제는 좀 더 바깥으로 시야를 넓히고 싶다. 우테코 밖의 사람들과도 부딪히면서, 좀 더 객관적으로 메타인지를 해야하지 않을까.&lt;/p&gt;</content:encoded></item><item><title><![CDATA[README]]></title><description><![CDATA[Introduction Hi, I'm Minjun. I work on LLM inference systems, mostly on how the KV cache is stored and moved. I wrote and maintain pygrpc…]]></description><link>https://blog.minjunchoi.dev/readme/</link><guid isPermaLink="false">https://blog.minjunchoi.dev/readme/</guid><pubDate>Mon, 01 Jan 2024 22:38:31 GMT</pubDate><content:encoded>&lt;h2&gt;Introduction&lt;/h2&gt;
 &lt;p&gt;Hi, I&apos;m Minjun. I work on LLM inference systems, mostly on how the KV cache is stored and moved. I wrote and maintain &lt;a href=&quot;https://github.com/LMCache/pygrpc-native&quot;&gt;pygrpc-native&lt;/a&gt;, the gRPC server that &lt;a href=&quot;https://github.com/LMCache/LMCache&quot;&gt;LMCache&lt;/a&gt; runs by default. I also write on my &lt;a href=&quot;https://minjun.blog/&quot;&gt;blog&lt;/a&gt;.&lt;/p&gt;
-&lt;h2&gt;✏️ Academics&lt;/h2&gt;
+&lt;h2&gt;Academics&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;B.S. in &lt;a href=&quot;https://cse.cau.ac.kr/main.php&quot;&gt;Computer Science and Engineering&lt;/a&gt;, Chung-Ang University (2021.03. ~ )&lt;/li&gt;
 &lt;li&gt;Undergraduate Researcher at &lt;a href=&quot;https://sites.google.com/view/hcslab-cau/home&quot;&gt;HCSLAB&lt;/a&gt;, Chung-Ang University (2024.09. ~ 2025.01.)&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;🌐 Open Source&lt;/h2&gt;
+&lt;h2&gt;Open Source&lt;/h2&gt;
 &lt;p&gt;&lt;strong&gt;&lt;a href=&quot;https://github.com/LMCache/pygrpc-native&quot;&gt;LMCache/pygrpc-native&lt;/a&gt;&lt;/strong&gt; | Python gRPC server with its HTTP/2 layer in Rust | Author and Maintainer&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Built a drop-in replacement for grpcio that serves 5x the calls per second (56.8K vs 11.2K)&lt;/li&gt;
@@ -7647,12 +7647,12 @@ ttl_jitter = &quot;안전거리&quot;           # 연쇄 추돌 방지&lt;/code&
 &lt;li&gt;Cut p99 latency at 500 req/s from 8.9 ms to 1.8 ms (&lt;a href=&quot;https://github.com/LMCache/LMCache/pull/5760&quot;&gt;#5760&lt;/a&gt;)&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Also contributed to &lt;a href=&quot;https://github.com/vllm-project/vllm/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;vLLM&lt;/a&gt;, &lt;a href=&quot;https://github.com/vllm-project/aibrix/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;AIBrix&lt;/a&gt;, &lt;a href=&quot;https://github.com/kai-scheduler/KAI-Scheduler/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;KAI-Scheduler&lt;/a&gt;, &lt;a href=&quot;https://github.com/vllm-project/guidellm/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;guidellm&lt;/a&gt;, &lt;a href=&quot;https://github.com/vllm-project/production-stack/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;production-stack&lt;/a&gt; and &lt;a href=&quot;https://github.com/vllm-project/semantic-router/pulls?q=is%3Apr+is%3Amerged+author%3Atheminjunchoi&quot;&gt;semantic-router&lt;/a&gt;&lt;/p&gt;
-&lt;h2&gt;💼 Work Experience&lt;/h2&gt;
+&lt;h2&gt;Work Experience&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Forward Deployed Engineer Intern at Sundosoft (2026.09. ~ )&lt;/li&gt;
 &lt;li&gt;Software Engineering Intern at PeopleSpace, Irvine, CA (2022.07. ~ 2022.08.)&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2&gt;💻 Clubs&lt;/h2&gt;
+&lt;h2&gt;Clubs&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Nexters 29th BE Member (2026.07. ~ 2026.08.)&lt;/li&gt;
 &lt;li&gt;Woowacourse 7th BE (2025.02. ~ 2025.11.)&lt;/li&gt;
