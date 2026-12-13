@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 import styled, { useTheme } from "styled-components"
 import { Link } from "gatsby"
+import { title } from "../../../../gatsby-meta-config"
 import { useLocation } from "@reach/router"
 import { FaSun, FaMoon } from "react-icons/fa"
 import { chipHover } from "assets/theme/mixins"
@@ -182,7 +183,7 @@ const Header = ({ toggleTheme }) => {
     <HeaderWrapper isHidden={hidden}>
       <Inner>
         <BlogTitle>
-          <Link to="/">Minjun Choi&apos;s Blog</Link>
+          <Link to="/">{title}</Link>
         </BlogTitle>
 
         <NavLinks>

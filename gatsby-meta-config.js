@@ -1,6 +1,6 @@
 module.exports = {
-  title: `blog.minjunchoi.dev`,
-  description: "안녕하세요, 최민준입니다 :)", 
+  title: `Minjun Choi's Blog`,
+  description: "Building LLM inference systems.",
   language: `ko`,
   siteUrl: "https://blog.minjunchoi.dev/",
   writer: "MJ",
