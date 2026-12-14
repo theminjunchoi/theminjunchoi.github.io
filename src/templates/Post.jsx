@@ -39,7 +39,7 @@ const Post = ({ data }) => {
 
   return (
     <Layout>
-      <SEO title={title} description={excerpt} url={`${siteUrl}${slug}`} />
+      <SEO title={title} description={excerpt} url={`${siteUrl.replace(/\/$/, "")}${slug}`} />
       <Article>
         <Article.Header
           title={title}
