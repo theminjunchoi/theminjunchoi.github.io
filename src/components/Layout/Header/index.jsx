@@ -83,35 +83,24 @@ const NavLink = styled.span`
   }
 `
 
-const Controls = styled.div`
+const Actions = styled.div`
   justify-self: end;
   display: flex;
   align-items: center;
-  height: 32px;
-  padding: 3px;
-  border-radius: ${props => props.theme.radius.pill};
-  background-color: ${props => props.theme.colors.background};
-  box-shadow: inset 0 0 0 1px ${props => props.theme.colors.divider};
+  gap: 8px;
 
   @media (max-width: ${props => props.theme.bp.xs}) {
+    gap: 2px;
     margin-left: 6px;
   }
-`
-
-const ControlDivider = styled.span`
-  width: 1px;
-  height: 14px;
-  margin: 0 4px;
-  background-color: ${props => props.theme.colors.border};
-  opacity: 0.7;
 `
 
 const IconButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: none;
   border-radius: ${props => props.theme.radius.pill};
@@ -120,7 +109,7 @@ const IconButton = styled.button`
   transition: background-color ${props => props.theme.transition.fast};
 
   &:hover {
-    background-color: ${props => props.theme.colors.bodyBackground};
+    background-color: ${props => props.theme.colors.background};
   }
 
   &:focus-visible {
@@ -187,13 +176,19 @@ const LangSwitch = styled.nav`
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 26px;
+  height: 32px;
+  padding: 3px;
+  border-radius: ${props => props.theme.radius.pill};
+  background-color: ${props => props.theme.colors.background};
+  box-shadow: inset 0 0 0 1px ${props => props.theme.colors.divider};
 
   &::before {
     content: "";
     position: absolute;
-    inset: 0 auto 0 0;
-    width: 50%;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
     border-radius: ${props => props.theme.radius.pill};
     background-color: ${props => props.theme.colors.bodyBackground};
     box-shadow: 0 1px 2px ${props => props.theme.colors.headerShadow},
@@ -312,7 +307,7 @@ const Header = ({ toggleTheme, alternatePath }) => {
           </a>
         </NavLinks>
 
-        <Controls>
+        <Actions>
           <LangSwitch aria-label={lang === "en" ? "Language" : "언어"} $lang={shownLang}>
             {["ko", "en"].map(target => (
               <LangOption
@@ -329,7 +324,6 @@ const Header = ({ toggleTheme, alternatePath }) => {
               </LangOption>
             ))}
           </LangSwitch>
-          <ControlDivider aria-hidden="true" />
           <IconButton
             onClick={toggleTheme}
             aria-label={lang === "en" ? "Toggle dark mode" : "다크 모드 전환"}
@@ -341,7 +335,7 @@ const Header = ({ toggleTheme, alternatePath }) => {
               </IconRail>
             </ToggleWrapper>
           </IconButton>
-        </Controls>
+        </Actions>
       </Inner>
     </HeaderWrapper>
   )
