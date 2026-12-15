@@ -2,7 +2,7 @@
 title: "논문 요약 - SpiroSmart: Using a Microphone to Measure\rLung Function on a Mobile Phone"
 date: 2024-11-19 17:35:24
 updated: 2025-07-10 15:54:38
-publish: true
+publish: false
 tags:
   - 폐음연구
   - 논문리뷰

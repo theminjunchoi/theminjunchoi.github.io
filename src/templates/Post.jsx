@@ -7,10 +7,12 @@ import Article from "components/Article"
 
 import { siteUrl } from "../../gatsby-meta-config"
 import { incrementViewCount } from "../utils/supabase"
+import { localize } from "utils/i18n"
 
-const Post = ({ data }) => {
+const Post = ({ data, pageContext }) => {
+  const { lang } = pageContext
   const post = data.markdownRemark
-  const { previous, next, seriesList } = data
+  const { previous, next, seriesList, translation } = data
 
   const { title, date, updated, tags, series } = post.frontmatter
   const { excerpt } = post
@@ -38,8 +40,14 @@ const Post = ({ data }) => {
   }
 
   return (
-    <Layout>
-      <SEO title={title} description={excerpt} url={`${siteUrl.replace(/\/$/, "")}${slug}`} />
+    <Layout alternatePath={translation ? translation.fields.slug : localize("/", lang === "en" ? "ko" : "en")}>
+      <SEO
+        title={title}
+        description={excerpt}
+        lang={lang}
+        url={`${siteUrl.replace(/\/$/, "")}${slug}`}
+        alternates={translation && { [lang]: slug, [translation.fields.lang]: translation.fields.slug }}
+      />
       <Article>
         <Article.Header
           title={title}
@@ -63,6 +71,8 @@ export default Post
 export const pageQuery = graphql`
   query BlogPostBySlug(
     $id: String!
+    $lang: String!
+    $translationKey: String!
     $series: String
     $previousPostId: String
     $nextPostId: String
@@ -92,7 +102,10 @@ export const pageQuery = graphql`
     }
     seriesList: allMarkdownRemark(
       sort: { order: ASC, fields: [frontmatter___date] }
-      filter: { frontmatter: { series: { eq: $series }, publish: { eq: true } } }
+      filter: {
+        frontmatter: { series: { eq: $series }, publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
     ) {
       edges {
         node {
@@ -104,6 +117,15 @@ export const pageQuery = graphql`
             title
           }
         }
+      }
+    }
+    translation: markdownRemark(
+      fields: { translationKey: { eq: $translationKey }, lang: { ne: $lang } }
+      frontmatter: { publish: { eq: true } }
+    ) {
+      fields {
+        slug
+        lang
       }
     }
     previous: markdownRemark(id: { eq: $previousPostId }) {

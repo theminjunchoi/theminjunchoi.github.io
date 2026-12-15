@@ -5,6 +5,7 @@ import SEO from "components/SEO"
 import filter from "lodash/filter"
 
 import { graphql, navigate } from "gatsby"
+import { localize } from "utils/i18n"
 
 import queryString from "query-string"
 
@@ -14,7 +15,7 @@ import TagList from "components/TagList"
 import PostList from "components/PostList"
 import VerticleSpace from "components/VerticalSpace"
 
-import { title, description, siteUrl } from "../../gatsby-meta-config"
+import { title, description } from "../../gatsby-meta-config"
 import pluralize from "utils/pluralize"
 
 const TagListWrapper = styled.div`
@@ -30,7 +31,8 @@ const TagTitle = styled.p`
   display: inline;
 `
 
-const TagsPage = ({ data }) => {
+const TagsPage = ({ data, pageContext }) => {
+  const { lang } = pageContext
   const tags = _.sortBy(data.allMarkdownRemark.group, ["totalCount"]).reverse()
   const posts = data.allMarkdownRemark.nodes
 
@@ -65,7 +67,7 @@ const TagsPage = ({ data }) => {
 
   return (
     <Layout>
-      <SEO title={title} description={description} url={siteUrl} />
+      <SEO title={title} description={description} path="/tags/" lang={lang} />
 
       <TagListWrapper>
         {selected ? (
@@ -87,11 +89,11 @@ const TagsPage = ({ data }) => {
           onClick={tag => {
             console.log(tag, selected)
             if (tag === selected) {
-              navigate("/tags")
+              navigate(localize("/tags/", lang))
               alert("zz")
             } else {
               setSelected(tag)
-              navigate(`/tags?q=${tag.fieldValue}`)
+              navigate(`${localize("/tags/", lang)}?q=${tag.fieldValue}`)
             }
           }}
         />
@@ -107,7 +109,7 @@ const TagsPage = ({ data }) => {
 export default TagsPage
 
 export const pageQuery = graphql`
-  query {
+  query TagsPage($lang: String) {
     site {
       siteMetadata {
         title
@@ -115,7 +117,10 @@ export const pageQuery = graphql`
     }
     allMarkdownRemark(
     sort: { fields: [frontmatter___date], order: DESC }
-    filter: {frontmatter: {publish: {eq: true}}}
+    filter: {
+      frontmatter: { publish: { eq: true } }
+      fields: { lang: { eq: $lang } }
+    }
     ) {
       group(field: frontmatter___tags) {
         fieldValue

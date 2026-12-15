@@ -2,7 +2,7 @@
 title: Respiratory Sound Database 유효성 분석
 date: 2024-10-13 12:35:24
 updated: 2025-07-10 15:54:38
-publish: true
+publish: false
 tags:
   - 폐음연구
   - 학부연구생

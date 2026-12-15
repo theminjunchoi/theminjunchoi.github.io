@@ -2,6 +2,7 @@ import React from "react"
 import styled from "styled-components"
 import { Link } from "gatsby"
 import { chipHoverSubtle } from "assets/theme/mixins"
+import { localize, useLang } from "utils/i18n"
 
 const TagListWrapper = styled.div`
   display: flex;
@@ -30,13 +31,14 @@ const SelectedTagBadge = styled(TagBadge)`
 const spaceToDash = text => text.replace(/\s+/g, "-")
 
 const TagList = ({ tagList, count, selected }) => {
+  const postsPath = localize("/posts/", useLang())
   if (!tagList) return null
 
   if (!count) {
     return (
       <TagListWrapper>
         {tagList.map((tag, i) => (
-          <Link key={JSON.stringify({ tag, i })} to={`/posts?q=${tag}`} style={{ textDecoration: "none" }}>
+          <Link key={JSON.stringify({ tag, i })} to={`${postsPath}?q=${encodeURIComponent(tag)}`} style={{ textDecoration: "none" }}>
             <TagBadge>{spaceToDash(tag)}</TagBadge>
           </Link>
         ))}
@@ -51,8 +53,8 @@ const TagList = ({ tagList, count, selected }) => {
           key={JSON.stringify({ tag, i })}
           to={
             selected === tag.fieldValue
-              ? "/posts"
-              : `/posts?q=${encodeURIComponent(tag.fieldValue)}`
+              ? postsPath
+              : `${postsPath}?q=${encodeURIComponent(tag.fieldValue)}`
           }
           style={{ textDecoration: "none" }}
         >

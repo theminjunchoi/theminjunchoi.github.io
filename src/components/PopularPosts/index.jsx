@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react"
 import styled from "styled-components"
 import { navigate } from "gatsby"
 import { getTopPosts } from "../../utils/supabase"
+import { stripLang } from "utils/i18n"
 import { cardTitleHover } from "assets/theme/mixins"
 
 /* ── Joined card grid ───────────────────────────────────
@@ -219,20 +220,24 @@ const PopularPosts = ({ allPosts }) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data } = await getTopPosts(5)
+      const { data } = await getTopPosts(50)
       if (data && data.length > 0) {
-        const enriched = data
-          .map(({ slug, view_count }) => {
-            const post = allPosts.find(p => p.fields.slug === slug)
-            if (!post) return null
-            return {
-              slug,
-              view_count,
-              title: post.frontmatter.title,
-              date: post.frontmatter.date,
-            }
-          })
-          .filter(Boolean)
+        // Views from both languages count toward the same post.
+        const views = {}
+        data.forEach(({ slug, view_count }) => {
+          const key = stripLang(slug)
+          views[key] = (views[key] || 0) + view_count
+        })
+        const enriched = allPosts
+          .filter(post => views[stripLang(post.fields.slug)])
+          .map(post => ({
+            slug: post.fields.slug,
+            view_count: views[stripLang(post.fields.slug)],
+            title: post.frontmatter.title,
+            date: post.frontmatter.date,
+          }))
+          .sort((a, b) => b.view_count - a.view_count)
+          .slice(0, 5)
         setPopularPosts(enriched)
       }
       setIsLoading(false)

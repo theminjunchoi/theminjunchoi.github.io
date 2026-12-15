@@ -1,6 +1,7 @@
 const visit = require("unist-util-visit");
 
-module.exports = ({ markdownAST }) => {
+module.exports = ({ markdownAST, markdownNode }) => {
+  const prefix = /\.en\.md$/.test((markdownNode && markdownNode.fileAbsolutePath) || "") ? "/en" : "";
   visit(markdownAST, "text", (node, index, parent) => {
     const { value } = node;
 
@@ -30,7 +31,7 @@ module.exports = ({ markdownAST }) => {
         // 매치를 링크 노드로 변환
         newNodes.push({
           type: "link",
-          url: `/${link}`,
+          url: `${prefix}/${link}/`,
           title: null,
           // alias가 없으면 link를 텍스트로 사용합니다.
           children: [{ type: "text", value: alias || link }],

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react"
 import _ from "lodash"
 import styled from "styled-components"
 import { Link } from "gatsby"
+import { localize, useLang } from "utils/i18n"
 
 import { AiOutlineArrowLeft } from "react-icons/ai"
 
@@ -80,6 +81,7 @@ const ViewMore = styled.div`
 `
 
 const Series = ({ header, series }) => {
+  const lang = useLang()
   const [fold, setFold] = useState(true)
 
   const filteredPosts = useMemo(() => {
@@ -102,7 +104,7 @@ const Series = ({ header, series }) => {
   return (
     <SeriesWrapper>
       <SeriesHeader>
-        <Link to={`/series/${_.replace(header, /\s/g, "-")}`}>
+        <Link to={localize(`/series/${_.replace(header, /\s/g, "-")}`, lang)}>
           SERIES: {header}
         </Link>{" "}
         <span>({series.length})</span>

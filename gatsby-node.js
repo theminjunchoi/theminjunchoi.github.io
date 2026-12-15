@@ -1,6 +1,12 @@
 const { createFilePath } = require(`gatsby-source-filesystem`)
 const _ = require("lodash")
 
+const EN_SUFFIX = /\.en$/
+const localize = (path, lang) => (lang === "en" ? `/en${path}` : path)
+const seriesPath = (name, lang) =>
+  localize(`/series/${_.replace(name, /\s/g, "-")}`, lang)
+const otherLang = lang => (lang === "en" ? "ko" : "en")
+
 exports.createPages = async ({ graphql, actions, reporter }) => {
   const { createPage } = actions
 
@@ -10,10 +16,10 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   const result = await graphql(`
     {
       postsRemark: allMarkdownRemark(
-        sort: { fields: [frontmatter___date], order: ASC }
-        filter: { 
+        sort: { frontmatter: { date: ASC } }
+        filter: {
           fileAbsolutePath: { regex: "/contents/posts/" }
-          frontmatter: { publish: { eq: true } } 
+          frontmatter: { publish: { eq: true } }
         }
         limit: 1000
       ) {
@@ -21,15 +27,12 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
           id
           fields {
             slug
+            lang
+            translationKey
           }
           frontmatter {
             series
           }
-        }
-      }
-      tagsGroup: allMarkdownRemark(limit: 2000) {
-        group(field: frontmatter___tags) {
-          fieldValue
         }
       }
     }
@@ -43,48 +46,65 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     return
   }
 
-  const posts = result.data.postsRemark.nodes
-  const series = _.reduce(
-    posts,
-    (acc, cur) => {
-      const seriesName = cur.frontmatter.series
-      if (seriesName && !_.includes(acc, seriesName))
-        return [...acc, seriesName]
-      return acc
-    },
-    []
-  )
+  const allPosts = result.data.postsRemark.nodes
+  const byKey = _.groupBy(allPosts, post => post.fields.translationKey)
+  const counterpart = post =>
+    (byKey[post.fields.translationKey] || []).find(
+      other => other.fields.lang !== post.fields.lang
+    )
 
-  if (posts.length > 0) {
+  _.forEach(_.groupBy(allPosts, post => post.fields.lang), (posts, lang) => {
     posts.forEach((post, index) => {
-      const previousPostId = index === 0 ? null : posts[index - 1].id
-      const nextPostId = index === posts.length - 1 ? null : posts[index + 1].id
-
       createPage({
         path: post.fields.slug,
         component: postTemplate,
         context: {
           id: post.id,
+          lang,
           series: post.frontmatter.series,
-          previousPostId,
-          nextPostId,
+          translationKey: post.fields.translationKey,
+          previousPostId: index === 0 ? null : posts[index - 1].id,
+          nextPostId: index === posts.length - 1 ? null : posts[index + 1].id,
         },
       })
     })
-  }
 
-  if (series.length > 0) {
-    series.forEach(singleSeries => {
-      const path = `/series/${_.replace(singleSeries, /\s/g, "-")}`
-      createPage({
-        path,
-        component: seriesTemplate,
-        context: {
-          series: singleSeries,
-        },
-      })
-    })
-  }
+    _.uniq(posts.map(post => post.frontmatter.series).filter(Boolean)).forEach(
+      series => {
+        const altSeries = posts
+          .filter(post => post.frontmatter.series === series)
+          .map(post => counterpart(post))
+          .find(other => other && other.frontmatter.series)
+        createPage({
+          path: seriesPath(series, lang),
+          component: seriesTemplate,
+          context: {
+            series,
+            lang,
+            altPath: altSeries
+              ? seriesPath(altSeries.frontmatter.series, otherLang(lang))
+              : localize("/series/", otherLang(lang)),
+          },
+        })
+      }
+    )
+  })
+}
+
+// Every listing page under src/pages also gets an /en/ twin; queries filter on $lang.
+const SINGLE_LANG_PAGES = /^\/(404|dev-404-page|about)/
+
+exports.onCreatePage = ({ page, actions }) => {
+  if (page.context.lang || SINGLE_LANG_PAGES.test(page.path)) return
+  const { createPage, deletePage } = actions
+  deletePage(page)
+  createPage({ ...page, context: { ...page.context, lang: "ko" } })
+  createPage({
+    ...page,
+    path: localize(page.path, "en"),
+    matchPath: page.matchPath && localize(page.matchPath, "en"),
+    context: { ...page.context, lang: "en" },
+  })
 }
 
 exports.onCreateNode = ({ node, actions, getNode }) => {
@@ -92,13 +112,13 @@ exports.onCreateNode = ({ node, actions, getNode }) => {
 
   if (node.internal.type === `MarkdownRemark`) {
     const slug = createFilePath({ node, getNode })
-    const newSlug = `/${slug.split("/").reverse()[1]}/`
+    const name = slug.split("/").reverse()[1]
+    const lang = EN_SUFFIX.test(name) ? "en" : "ko"
+    const key = name.replace(EN_SUFFIX, "")
 
-    createNodeField({
-      node,
-      name: `slug`,
-      value: newSlug,
-    })
+    createNodeField({ node, name: `slug`, value: localize(`/${key}/`, lang) })
+    createNodeField({ node, name: `lang`, value: lang })
+    createNodeField({ node, name: `translationKey`, value: key })
   }
 }
 

@@ -2,7 +2,7 @@
 title: sigchi 2024 관심 주제
 date: 2024-09-07 12:35:24
 updated: 2025-07-10 15:55:13
-publish: true
+publish: false
 tags:
   - 학부연구생
 ---

@@ -10,16 +10,17 @@ import { description, siteUrl } from "../../gatsby-meta-config"
 
 /* ── Component ───────────────────────────────────────── */
 
-const Series = ({ pageContext, data }) => {
-  const seriesName = pageContext.series
+const Series = ({ pageContext, data, location }) => {
+  const { series: seriesName, lang, altPath } = pageContext
   const posts = data.posts.nodes
 
   return (
-    <Layout maxWidth="1180px">
+    <Layout maxWidth="1180px" alternatePath={altPath}>
       <SEO
         title={`${seriesName} — Series`}
         description={description}
-        url={siteUrl}
+        lang={lang}
+        url={`${siteUrl.replace(/\/$/, "")}${location.pathname}`}
       />
 
       <PageHeader
@@ -37,10 +38,13 @@ const Series = ({ pageContext, data }) => {
 export default Series
 
 export const pageQuery = graphql`
-  query BlogSeriesBySeriesName($series: String) {
+  query BlogSeriesBySeriesName($series: String, $lang: String) {
     posts: allMarkdownRemark(
       sort: { order: DESC, fields: [frontmatter___date] }
-      filter: { frontmatter: { series: { eq: $series } } }
+      filter: {
+        frontmatter: { series: { eq: $series }, publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
     ) {
       nodes {
         excerpt(pruneLength: 200, truncate: true)

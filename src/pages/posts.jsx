@@ -7,8 +7,9 @@ import queryString from "query-string"
 import Layout from "components/Layout"
 import ArchiveList from "components/ArchiveList"
 import PageHeader from "components/PageHeader"
-import { title, description, siteUrl } from "../../gatsby-meta-config"
+import { title, description } from "../../gatsby-meta-config"
 import pluralize from "utils/pluralize"
+import { localize } from "utils/i18n"
 
 /* ── Filter Bar ──────────────────────────────────────── */
 
@@ -47,7 +48,9 @@ const FilterChip = styled.button`
 
 /* ── Page ────────────────────────────────────────────── */
 
-const PostsPage = ({ data, location }) => {
+const PostsPage = ({ data, location, pageContext }) => {
+  const { lang } = pageContext
+  const postsPath = localize("/posts/", lang)
   const tags = _.sortBy(data.allMarkdownRemark.group, ["totalCount"]).reverse()
   const posts = data.allMarkdownRemark.nodes
 
@@ -60,15 +63,15 @@ const PostsPage = ({ data, location }) => {
 
   const handleChip = tag => {
     if (tag) {
-      navigate(`/posts?q=${encodeURIComponent(tag)}`)
+      navigate(`${postsPath}?q=${encodeURIComponent(tag)}`)
     } else {
-      navigate("/posts")
+      navigate(postsPath)
     }
   }
 
   return (
     <Layout maxWidth="1180px">
-      <SEO title={title} description={description} url={siteUrl} />
+      <SEO title={title} description={description} path="/posts/" lang={lang} />
 
       <PageHeader
         eyebrow="/ posts · archive"
@@ -106,7 +109,7 @@ const PostsPage = ({ data, location }) => {
 export default PostsPage
 
 export const pageQuery = graphql`
-  query PostsPage {
+  query PostsPage($lang: String) {
     site {
       siteMetadata {
         title
@@ -114,7 +117,10 @@ export const pageQuery = graphql`
     }
     allMarkdownRemark(
       sort: {frontmatter: {date: DESC}}
-      filter: {frontmatter: {publish: {eq: true}}}
+      filter: {
+        frontmatter: { publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
     ) {
       group(field: {frontmatter: {tags: SELECT}}) {
         fieldValue

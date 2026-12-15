@@ -10,8 +10,9 @@ import PopularPosts from "components/PopularPosts"
 import ArchiveList from "components/ArchiveList"
 import TagGraph from "components/TagGraph"
 
-import { title, description, siteUrl } from "../../gatsby-meta-config"
+import { title, description } from "../../gatsby-meta-config"
 import { cardHover, cardTitleHover, chipHover } from "assets/theme/mixins"
+import { localize } from "utils/i18n"
 
 /* ── Section head ───────────────────────────────────────
    .section-head: flex, space-between, baseline
@@ -289,7 +290,8 @@ const FTagCount = styled.span`
 
 /* ── Page ────────────────────────────────────────────── */
 
-const BlogIndex = ({ data }) => {
+const BlogIndex = ({ data, pageContext }) => {
+  const { lang } = pageContext
   const posts = data.allMarkdownRemark.nodes
   const tags = _.sortBy(data.allMarkdownRemark.group, ["totalCount"]).reverse()
   const { author, language } = data.site.siteMetadata
@@ -308,7 +310,7 @@ const BlogIndex = ({ data }) => {
 
   return (
     <Layout maxWidth="1180px">
-      <SEO title={title} description={description} url={siteUrl} />
+      <SEO title={title} description={description} path="/" lang={lang} />
       <Info author={author} language={language} />
 
       {/* Latest posts */}
@@ -317,7 +319,7 @@ const BlogIndex = ({ data }) => {
           <SectionTitle>
             <SectionLabel>/ latest</SectionLabel>
           </SectionTitle>
-          <SectionActionLink to="/posts">View all &nbsp;→</SectionActionLink>
+          <SectionActionLink to={localize("/posts/", lang)}>View all &nbsp;→</SectionActionLink>
         </SectionHead>
 
         <FeatGrid>
@@ -402,7 +404,10 @@ const BlogIndex = ({ data }) => {
             <AsideLabel>/ tags</AsideLabel>
             <FTagList>
               {tags.map(tag => (
-                <FTag key={tag.fieldValue} to={`/posts?q=${tag.fieldValue}`}>
+                <FTag
+                  key={tag.fieldValue}
+                  to={`${localize("/posts/", lang)}?q=${encodeURIComponent(tag.fieldValue)}`}
+                >
                   <FTagName>{tag.fieldValue}</FTagName>
                   <FTagCount>{tag.totalCount}</FTagCount>
                 </FTag>
@@ -419,7 +424,7 @@ const BlogIndex = ({ data }) => {
 export default BlogIndex
 
 export const pageQuery = graphql`
-  query BlogIndex {
+  query BlogIndex($lang: String) {
     site {
       siteMetadata {
         title
@@ -442,7 +447,10 @@ export const pageQuery = graphql`
 
     allMarkdownRemark(
       sort: { frontmatter: { date: DESC } }
-      filter: { frontmatter: { publish: { eq: true } } }
+      filter: {
+        frontmatter: { publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
     ) {
       group(field: { frontmatter: { tags: SELECT } }) {
         fieldValue
