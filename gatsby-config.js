@@ -156,25 +156,26 @@ module.exports = {
             }
           }
         `,
-        feeds: [
-          {
-            serialize: ({ query: { site, allMarkdownRemark } }) => {
-              return allMarkdownRemark.edges.map(edge => {
-                return Object.assign({}, edge.node.frontmatter, {
-                  description: edge.node.excerpt,
-                  date: edge.node.frontmatter.date,
-                  url: site.siteMetadata.siteUrl + edge.node.fields.slug,
-                  guid: site.siteMetadata.siteUrl + edge.node.fields.slug,
-                  custom_elements: [{ "content:encoded": edge.node.html }],
-                })
+        feeds: ["ko", "en"].map(lang => ({
+          serialize: ({ query: { site, allMarkdownRemark } }) => {
+            return allMarkdownRemark.edges.map(edge => {
+              return Object.assign({}, edge.node.frontmatter, {
+                description: edge.node.excerpt,
+                date: edge.node.frontmatter.date,
+                url: site.siteMetadata.siteUrl.replace(/\/$/, "") + edge.node.fields.slug,
+                guid: site.siteMetadata.siteUrl.replace(/\/$/, "") + edge.node.fields.slug,
+                custom_elements: [{ "content:encoded": edge.node.html }],
               })
-            },
-            query: `
+            })
+          },
+          query: `
             {
               allMarkdownRemark(
-                sort: {frontmatter: {updated: DESC}}
-                
-                filter: {fileAbsolutePath: {nin: "/template/"}}
+                sort: { frontmatter: { updated: DESC } }
+                filter: {
+                  frontmatter: { publish: { eq: true } }
+                  fields: { lang: { eq: "${lang}" } }
+                }
               ) {
                 edges {
                   node {
@@ -192,11 +193,10 @@ module.exports = {
                 }
               }
             }
-            `,
-            output: `/rss.xml`,
-            title: `RSS Feed of ${title}`,
-          },
-        ],
+          `,
+          output: lang === "en" ? `/en/rss.xml` : `/rss.xml`,
+          title: `RSS Feed of ${title}${lang === "en" ? " (English)" : ""}`,
+        })),
       },
     },
   ],
