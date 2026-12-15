@@ -10,7 +10,8 @@ const canonicalFor = pathname => {
   return `${siteUrl.replace(/\/$/, "")}${path}`
 }
 
-export const onRenderBody = ({ pathname, setHeadComponents }) => {
+export const onRenderBody = ({ pathname, setHeadComponents, setHtmlAttributes }) => {
+  setHtmlAttributes({ lang: /^\/en(\/|$)/.test(pathname) ? "en" : "ko" })
   const canonical = canonicalFor(pathname)
   setHeadComponents([
     canonical && <link key="canonical" rel="canonical" href={canonical} />,
