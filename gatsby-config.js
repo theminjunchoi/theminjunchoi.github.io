@@ -103,7 +103,7 @@ module.exports = {
               inlineCodeMarker: null,
               aliases: {},
               showLineNumbers: false,
-              noInlineHighlight: false,
+              noInlineHighlight: true,
               languageExtensions: [
                 {
                   language: "superscript",

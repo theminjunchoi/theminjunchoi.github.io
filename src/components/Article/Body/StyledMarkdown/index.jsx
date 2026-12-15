@@ -134,6 +134,7 @@ const StyledMarkdown = styled.div`
     font-weight: 500;
     position: relative;
     top: -0.5px;
+    line-height: 1.5;
   }
 
   /* ── Code blocks ──────────────────────────────────── */
