@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react"
 import styled, { useTheme } from "styled-components"
 import { Link, navigate } from "gatsby"
-import { title } from "../../../../gatsby-meta-config"
 import { useLocation } from "@reach/router"
 import { FaSun, FaMoon } from "react-icons/fa"
 import { chipHover } from "assets/theme/mixins"
@@ -49,10 +48,25 @@ const BlogTitle = styled.span`
   letter-spacing: -0.02em;
   color: ${props => props.theme.colors.text};
   justify-self: start;
+  white-space: nowrap;
 
   & > a {
     text-decoration: none;
     color: inherit;
+  }
+
+  & .short {
+    display: none;
+  }
+
+  @media (max-width: 359px) {
+    & .full {
+      display: none;
+    }
+
+    & .short {
+      display: inline;
+    }
   }
 `
 
@@ -308,7 +322,10 @@ const Header = ({ toggleTheme, alternatePath }) => {
     <HeaderWrapper isHidden={hidden}>
       <Inner>
         <BlogTitle>
-          <Link to={localize("/", lang)}>{title}</Link>
+          <Link to={localize("/", lang)} aria-label="Minjun Choi">
+            <span className="full">Minjun Choi</span>
+            <span className="short">MJ</span>
+          </Link>
         </BlogTitle>
 
         <NavLinks>
