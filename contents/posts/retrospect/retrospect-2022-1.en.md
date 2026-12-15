@@ -24,7 +24,7 @@ I'd actually been meaning to write a retrospective for quite a while. Just looki
 
 
 ### Meeting passionate people
-Around September 2021, I happened to see a post on Everytime (a Korean university community app) saying GDSC CAU was recruiting its first cohort. When I saw the post, the first thing I wondered was 'Is this a club only for people who are already good at development?', and I found myself shrinking back
+Around September 2021, I happened to see a post on Everytime saying GDSC CAU was recruiting its first cohort. When I saw the post, the first thing I wondered was 'Is this a club only for people who are already good at development?', and I found myself shrinking back
 a bit. Maybe out of some kind of defiance toward that, I applied thinking I had nothing to lose, and also hoping the club would get me one step closer to being someone who's good at development. I don't know if it was luck, but I got in, spent a year working hard in it, and had my completion ceremony not long ago.
 
 I entered the School of Software at Chung-Ang University in 2021, and since every class was remote from the moment I started, I naturally drifted away from campus life and just kept up with coursework. Then I joined a club for the first time, and I think that's when I really felt how much your environment matters. It was online, but going to the regular meetups, doing studies, and working on projects, I met people with the same goals as me, the same passion as me, and maybe even bigger dreams than mine. I picked up their motivation and passion, and that got me throwing myself back into the things I'd wanted to do.

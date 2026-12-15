@@ -12,7 +12,7 @@ tags:
 ## What is Now and Then?
 ![[ZeroPage.svg]]
 
-ZeroPage is an academic club in the School of Software at Chung-Ang University, and I'm on its 32nd executive board right now. The club holds four main events every year. Today we ran the last one, ['Now and Then'](https://zp-portal.org/jigeumgeuddae/) (Jigeumgeuddae in Korean).
+ZeroPage is an academic club in the School of Software at Chung-Ang University, and I'm on its 32nd executive board right now. The club holds four main events every year. Today we ran the last one, ['Now and Then'](https://zp-portal.org/jigeumgeuddae/).
 
 At this event, alumni who have graduated meet current students, and the two sides get to share and peek into each other's lives: the alumni's "then" and our "now". Younger students can open up about their worries with coursework or school life and hear advice and stories from the alumni. In return, the alumni are generous with advice on those questions, and everyone talks about what people study these days and what has changed about school life.
 

@@ -15,7 +15,7 @@ Previous retrospective: [[retrospect-2024-1]]
 
 These are the things I worked on in the second half of 2024.
 > - Core member of GDG on Campus CAU, 4th cohort
-> - Applying to Woowa Tech Course (a Korean software bootcamp)
+> - Applying to Woowa Tech Course
 > - Undergraduate research
 > - Working out
 ### Woowa Tech Course

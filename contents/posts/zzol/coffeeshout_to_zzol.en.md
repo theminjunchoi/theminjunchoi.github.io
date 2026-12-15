@@ -9,7 +9,7 @@ tags:
   - Planning
 series: ZZOL Dev Log
 ---
-On our Woowa Tech Course (a Korean software bootcamp) project, we completely reworked the service plan. Coffeebbang (CoffeeShout), originally a "coffee bet" service, became ZZOL, "a game-based drawing service that even people with terrible luck can enjoy." This post records why we changed it and what we changed.
+On our Woowa Tech Course project, we completely reworked the service plan. Coffeebbang (CoffeeShout), originally a "coffee bet" service, became ZZOL, "a game-based drawing service that even people with terrible luck can enjoy." This post records why we changed it and what we changed.
 
 ## The original plan: Coffeebbang (CoffeeShout)
 
@@ -45,7 +45,7 @@ Users were doing fine with the core flow itself, "mini-game → weight adjustmen
 
 We split the scope of the change into three parts.
 
-First, the service identity: the name, theme, description, and other parts that define what the service is. We changed it from "a coffee bet service" to "a game-based drawing service." The name went from Coffeebbang (CoffeeShout) to ZZOL (from Korean slang for getting nervous). The tagline, "Ready to get nervous?", captures the tension of being drawn, so it works in any context, whether it's coffee, a drinking party, or a penalty.
+First, the service identity: the name, theme, description, and other parts that define what the service is. We changed it from "a coffee bet service" to "a game-based drawing service." The name went from Coffeebbang (CoffeeShout) to ZZOL. The tagline, "Ready to get nervous?", captures the tension of being drawn, so it works in any context, whether it's coffee, a drinking party, or a penalty.
 
 Second, the user flow. We removed the old "menu selection" step. Instead, we made joining a room easier. On top of invite codes, we added QR codes and invite links so people can join in one click. We thought lowering the barrier to entry mattered more for a drawing service.
 

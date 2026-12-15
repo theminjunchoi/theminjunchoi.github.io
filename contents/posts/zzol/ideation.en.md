@@ -10,12 +10,12 @@ tags:
 series: ZZOL Dev Log
 ---
 ## Project name - Korean
-커피빵 (Coffeebbang)
+커피빵
 ## Project name - English
 CoffeeShout
 ## Project theme
 A Coffeebbang battle that even people with terrible luck can enjoy
 ## Project purpose and description
-- A platform that makes coffee bets (the loser buys coffee for everyone) fun and easy
+- A platform that makes coffee bets fun and easy
 - So the coffee bet we have every lunch break can be a bit more fun and exciting
 

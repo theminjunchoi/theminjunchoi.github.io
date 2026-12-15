@@ -14,7 +14,7 @@ Previous retrospective: [[retrospect-2024-2]]
 I think 2025 is going to stay with me as an especially memorable year. I have so much to say that I'm not sure it'll all fit in this post.
 ### Finishing Woowa Tech Course
 ![[IMG_7091.jpeg]]
-Woowa Tech Course (a Korean software bootcamp) takes up a huge part of this year. It was a year where I really enjoyed being completely absorbed in something, and I got to meet so many fun, good people that now that it's over, I feel empty and a bit sad.
+Woowa Tech Course takes up a huge part of this year. It was a year where I really enjoyed being completely absorbed in something, and I got to meet so many fun, good people that now that it's over, I feel empty and a bit sad.
 
 When I applied, I thought I would learn a ton just by following the program. I thought that once I finished, I'd be the kind of person who could say "yeah, I'm pretty decent" anywhere I went. Now, more than a month after finishing, that idea seems ridiculous.
 

@@ -8,7 +8,7 @@ tags:
   - query
 series: ZZOL Dev Log
 ---
-I worked on improving dashboard API performance in `ZZOL (formerly Coffeebbang)`, our project at Woowa Tech Course (a Korean software bootcamp). The API that looks up the top racing game players was far too slow, so this post records how I tracked down the cause and fixed it.
+I worked on improving dashboard API performance in `ZZOL (formerly Coffeebbang)`, our project at Woowa Tech Course. The API that looks up the top racing game players was far too slow, so this post records how I tracked down the cause and fixed it.
 
 ## The problem
 

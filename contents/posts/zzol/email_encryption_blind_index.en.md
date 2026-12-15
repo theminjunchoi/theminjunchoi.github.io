@@ -10,7 +10,7 @@ tags:
 series: ZZOL Dev Log
 ---
 
-Security breaches have been in the Korean news nonstop lately. SK Telecom leaked USIM data for 23.24 million people (April 2025), Lotte Card leaked card data for 2.97 million (August), and Coupang leaked 33.7 million records of personal data (November). Just last month, member data for about 19 million people was taken from TVING, a Korean streaming service. Reading the news, I went back and looked at ZZOL's database. When we added OAuth login, we had started storing emails in the `oauth_account` table **in plaintext**. If our DB were stolen like those, users' emails would go out exactly as they are. This post records how I encrypted the emails while keeping them searchable.
+Security breaches have been in the news nonstop lately. SK Telecom leaked USIM data for 23.24 million people (April 2025), Lotte Card leaked card data for 2.97 million (August), and Coupang leaked 33.7 million records of personal data (November). Just last month, member data for about 19 million people was taken from TVING. Reading the news, I went back and looked at ZZOL's database. When we added OAuth login, we had started storing emails in the `oauth_account` table **in plaintext**. If our DB were stolen like those, users' emails would go out exactly as they are. This post records how I encrypted the emails while keeping them searchable.
 
 ## Why encrypt now
 
@@ -18,7 +18,7 @@ Instead of just moving past the breach news, I took the incidents apart one by o
 
 First, **plaintext storage turns a leak into a disaster.** The most shocking part of the SK Telecom incident, more than the size of the leak, was that 26.1 million USIM authentication keys had been stored **in plaintext, with no encryption**. The moment they were stolen, the data was usable as is. Even if the leak couldn't be fully prevented, the stolen data didn't have to be readable.
 
-Second, **encryption still does its job after a breach.** Looking at what leaked in the TVING incident, names, dates of birth, and CI/DI (Korean identity verification values) went out in plaintext, but **for the fields that had been encrypted (the ID part of the email, refund account numbers, passwords), exposure of the original values was limited.** The same DB was breached, and whether a field was encrypted decided how much damage each field took. It is real-world evidence against the idea that "once you're breached, it's all over anyway."
+Second, **encryption still does its job after a breach.** Looking at what leaked in the TVING incident, names, dates of birth, and CI/DI went out in plaintext, but **for the fields that had been encrypted (the ID part of the email, refund account numbers, passwords), exposure of the original values was limited.** The same DB was breached, and whether a field was encrypted decided how much damage each field took. It is real-world evidence against the idea that "once you're breached, it's all over anyway."
 
 Third, **access control can't be the only line of defense.** The person behind the Coupang incident wasn't an outside hacker. It was a former employee who had been responsible for managing security keys. Against someone who already had access, "just control access to the DB well" does nothing.
 
@@ -151,7 +151,7 @@ private String emailHash;             // set to hasher.hash(email) on save
 
 The domain and service layers don't even know the email is encrypted. Only the lookup path changed, to `findByEmailHash(hasher.hash(email))`.
 
-I made the `email_hash` index **non-unique**. If the same person signs up through both Kakao and Naver (two Korean login providers) with the same email, it's normal for two rows with different providers to have the same hash.
+I made the `email_hash` index **non-unique**. If the same person signs up through both Kakao and Naver with the same email, it's normal for two rows with different providers to have the same hash.
 
 ## Problems I ran into while building it
 
@@ -204,8 +204,8 @@ What's left is key rotation. With the current structure, a leaked key means re-e
 
 ## References
 
-- [A full roundup of data breaches in Korea in 2025 - NordVPN (Korean)](https://nordvpn.com/ko/blog/data-breach-incidents-2025/) - SKT 23.24 million people and plaintext authentication keys, Lotte Card 2.97 million people
-- [Korea's cybersecurity in 2025, a year-end review - DailySecu (Korean)](https://www.dailysecu.com/news/articleView.html?idxno=203952)
-- [Coupang large-scale personal data leak - Namuwiki (Korean)](https://namu.wiki/w/%EC%BF%A0%ED%8C%A1%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%9C%A0%EC%B6%9C%20%EC%82%AC%EA%B1%B4)
-- [TVING personal data leak - Namuwiki (Korean)](https://namu.wiki/w/TVING%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%9C%A0%EC%B6%9C%20%EC%82%AC%EA%B1%B4) - whether each leaked field was encrypted
-- [TVING data leak, from how to check to how to respond - Diarypoint (Korean)](https://www.diarypoint.com/news/articleView.html?idxno=4394)
+- [A full roundup of data breaches in Korea in 2025 - NordVPN](https://nordvpn.com/ko/blog/data-breach-incidents-2025/) - SKT 23.24 million people and plaintext authentication keys, Lotte Card 2.97 million people
+- [Korea's cybersecurity in 2025, a year-end review - DailySecu](https://www.dailysecu.com/news/articleView.html?idxno=203952)
+- [Coupang large-scale personal data leak - Namuwiki](https://namu.wiki/w/%EC%BF%A0%ED%8C%A1%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%9C%A0%EC%B6%9C%20%EC%82%AC%EA%B1%B4)
+- [TVING personal data leak - Namuwiki](https://namu.wiki/w/TVING%20%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%9C%A0%EC%B6%9C%20%EC%82%AC%EA%B1%B4) - whether each leaked field was encrypted
+- [TVING data leak, from how to check to how to respond - Diarypoint](https://www.diarypoint.com/news/articleView.html?idxno=4394)
