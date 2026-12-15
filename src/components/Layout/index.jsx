@@ -12,7 +12,7 @@ import Header from "./Header"
 import Body from "./Body"
 import Footer from "./Footer"
 
-const Layout = ({ children, maxWidth }) => {
+const Layout = ({ children, maxWidth, alternatePath }) => {
   const dispatch = useDispatch()
   const { theme } = useSelector(state => state.theme)
 
@@ -41,7 +41,7 @@ const Layout = ({ children, maxWidth }) => {
   return (
     <ThemeProvider theme={theme === "light" ? light : dark}>
       <GlobalStyles />
-      <Header toggleTheme={toggleTheme} />
+      <Header toggleTheme={toggleTheme} alternatePath={alternatePath} />
       <Body maxWidth={maxWidth}>{children}</Body>
       <Footer />
     </ThemeProvider>

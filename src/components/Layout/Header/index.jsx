@@ -5,6 +5,7 @@ import { title } from "../../../../gatsby-meta-config"
 import { useLocation } from "@reach/router"
 import { FaSun, FaMoon } from "react-icons/fa"
 import { chipHover } from "assets/theme/mixins"
+import { langOf, localize, stripLang } from "utils/i18n"
 
 const HeaderWrapper = styled.header`
   display: block;
@@ -86,7 +87,12 @@ const Actions = styled.div`
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+
+  @media (max-width: ${props => props.theme.bp.xs}) {
+    gap: 2px;
+    margin-left: 6px;
+  }
 `
 
 const IconButton = styled.button`
@@ -150,15 +156,86 @@ const IconRail = styled.div`
   }
 `
 
-const Header = ({ toggleTheme }) => {
+const LangSwitch = styled.nav`
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 30px;
+  padding: 3px;
+  border-radius: ${props => props.theme.radius.pill};
+  background-color: ${props => props.theme.colors.background};
+  box-shadow: inset 0 0 0 1px ${props => props.theme.colors.divider};
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: ${props => props.theme.radius.pill};
+    background-color: ${props => props.theme.colors.bodyBackground};
+    box-shadow: 0 1px 2px ${props => props.theme.colors.headerShadow},
+      0 0 0 1px ${props => props.theme.colors.divider};
+    transform: translateX(${props => (props.$lang === "en" ? "100%" : "0")});
+    transition: transform ${props => props.theme.transition.base}
+      cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+`
+
+const LangOption = styled(Link)`
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: ${props => props.theme.radius.pill};
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  color: ${props =>
+    props.$active ? props.theme.colors.text : props.theme.colors.tertiaryText};
+  transition: color ${props => props.theme.transition.fast};
+  cursor: ${props => (props.$active ? "default" : "pointer")};
+
+  &:hover {
+    color: ${props => props.theme.colors.text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${props => props.theme.colors.activatedBorder};
+    outline-offset: 1px;
+  }
+
+  @media (max-width: ${props => props.theme.bp.xs}) {
+    min-width: 24px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+`
+
+const LANG_LABELS = { ko: "KO", en: "EN" }
+const LANG_NAMES = { ko: "한국어", en: "English" }
+
+const Header = ({ toggleTheme, alternatePath }) => {
   const theme = useTheme()
   const location = useLocation()
   const [scrollY, setScrollY] = useState(0)
   const [hidden, setHidden] = useState(false)
 
+  const lang = langOf(location.pathname)
+  const basePath = stripLang(location.pathname)
+  const otherPath =
+    alternatePath || localize(basePath, lang === "en" ? "ko" : "en")
+  const hrefFor = target => (target === lang ? location.pathname : otherPath)
+
   const isActive = path => {
-    if (path === "/") return location.pathname === "/"
-    return location.pathname.startsWith(path)
+    if (path === "/") return basePath === "/"
+    return basePath.startsWith(path)
   }
 
   const detectScrollDirection = () => {
@@ -183,14 +260,14 @@ const Header = ({ toggleTheme }) => {
     <HeaderWrapper isHidden={hidden}>
       <Inner>
         <BlogTitle>
-          <Link to="/">{title}</Link>
+          <Link to={localize("/", lang)}>{title}</Link>
         </BlogTitle>
 
         <NavLinks>
-          <Link to="/posts" style={{ textDecoration: "none" }}>
+          <Link to={localize("/posts/", lang)} style={{ textDecoration: "none" }}>
             <NavLink active={isActive("/posts")}>Posts</NavLink>
           </Link>
-          <Link to="/series" style={{ textDecoration: "none" }}>
+          <Link to={localize("/series/", lang)} style={{ textDecoration: "none" }}>
             <NavLink active={isActive("/series")}>Series</NavLink>
           </Link>
           <a href="https://minjunchoi.dev" style={{ textDecoration: "none" }}>
@@ -199,7 +276,23 @@ const Header = ({ toggleTheme }) => {
         </NavLinks>
 
         <Actions>
-          <IconButton onClick={toggleTheme}>
+          <LangSwitch aria-label="Language" $lang={lang}>
+            {["ko", "en"].map(target => (
+              <LangOption
+                key={target}
+                to={hrefFor(target)}
+                hrefLang={target}
+                lang={target}
+                title={LANG_NAMES[target]}
+                aria-current={target === lang ? "true" : undefined}
+                $active={target === lang}
+                onClick={e => target === lang && e.preventDefault()}
+              >
+                {LANG_LABELS[target]}
+              </LangOption>
+            ))}
+          </LangSwitch>
+          <IconButton onClick={toggleTheme} aria-label="Toggle dark mode">
             <ToggleWrapper>
               <IconRail theme={theme.name}>
                 <FaSun />
