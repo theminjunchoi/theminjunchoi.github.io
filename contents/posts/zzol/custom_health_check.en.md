@@ -28,9 +28,9 @@ Second, **when a Redis Stream ListenerContainer has stopped.** ZZOL processes ev
 
 At first I tried to put "everything that could cause trouble for the service" into HealthIndicators. DOWN if the WebSocket session count suddenly drops to 0, DOWN if DB connection pool usage goes over 90%, and so on.
 
-But I had overlooked one important constraint: **when Docker HEALTHCHECK gets DOWN, the container is restarted.** So a HealthIndicator shouldn't be judging "is this state abnormal?" It should be judging **"would restarting this server fix the problem?"**
+But I had overlooked one important constraint: **when Docker HEALTHCHECK gets DOWN, the container is restarted.** So "is this state abnormal?" is the wrong question for a HealthIndicator. The question it has to answer is **"would restarting this server fix the problem?"**
 
-A WebSocket session count of 0 isn't something a restart fixes. It just means no clients are connected. High DB connection pool usage does drop for a moment after a restart, but if the underlying cause (a slow query, for example) isn't fixed, it climbs right back up after the restart. Things like these belong in **alerting**, not in a HealthIndicator.
+A WebSocket session count of 0 isn't something a restart fixes. It just means no clients are connected. High DB connection pool usage does drop for a moment after a restart, but if the underlying cause (a slow query, for example) isn't fixed, it climbs right back up after the restart. Things like these should go to **alerting** instead of a HealthIndicator.
 
 With that rule, it becomes clear what should go into a HealthIndicator.
 
@@ -89,7 +89,7 @@ Container stopped
 [3] HealthIndicator: return DOWN → Docker restart (last resort)
 ```
 
-There was one important design decision here: **the recovery logic must not run inside the HealthIndicator.** A HealthIndicator's job is to report state, and fixing state isn't part of it. Docker calls the health check every 30 seconds, and if every call has a side effect, the responsibilities get mixed together.
+I made one important design decision here. **The recovery logic must not run inside the HealthIndicator.** A HealthIndicator's job is to report state, and fixing state isn't part of it. Docker calls the health check every 30 seconds, and if every call has a side effect, the responsibilities get mixed together.
 
 So I split it into two components.
 
@@ -146,9 +146,9 @@ I thought the same at first. If Redis dies, Redis is what needs to come back. Bu
 
 When Redis goes down briefly and comes back, Lettuce (the Redis client) recovers the connection automatically. Up to that point there's no problem. The problem is that **once a Redis Stream `StreamMessageListenerContainer` falls into the STOPPED state, it doesn't come back on its own even after the Lettuce connection recovers**. Lettuce is the client that manages the Redis connection, and `StreamMessageListenerContainer` is a Spring bean that subscribes to events over that connection. Connection recovery and the bean's lifecycle are separate concerns.
 
-So what Recovery does isn't bringing Redis back. It **calls `start()` on a Spring bean (`StreamMessageListenerContainer`) that is still in the STOPPED state even though Redis is already alive**. The same goes for the Docker restart. It doesn't restart the Redis container. It restarts the app container so that every Spring bean is recreated from its initial state.
+So Recovery doesn't bring Redis back. Redis is already alive, and Recovery **calls `start()` on the Spring bean (`StreamMessageListenerContainer`) that is still in the STOPPED state**. The Docker restart doesn't touch the Redis container either. It restarts the app container so that every Spring bean is recreated from its initial state.
 
-What about when Redis itself is the problem? If Redis is completely dead, or swapping because it's out of memory, or an AOF rewrite is taking far too long, restarting the app won't fix it. A person has to find the cause and deal with it. That area is covered by Alert Rules, not HealthIndicators. HealthIndicators cover "problems the app can recover from automatically," and Alert Rules cover "problems a person has to step in for."
+What about when Redis itself is the problem? If Redis is completely dead, or swapping because it's out of memory, or an AOF rewrite is taking far too long, restarting the app won't fix it. A person has to find the cause and deal with it. Alert Rules cover this area, and HealthIndicators don't. HealthIndicators cover "problems the app can recover from automatically," and Alert Rules cover "problems a person has to step in for."
 
 ```
 Redis failure

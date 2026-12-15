@@ -9,11 +9,11 @@ tags:
   - graceful-shutdown
 series: ZZOL Dev Log
 ---
-I implemented graceful shutdown for the ZZOL service. This post is less about "let's turn the server off safely" and more about how to protect the sessions of users who are in the middle of a game on a WebSocket-based real-time game service. It records the whole process, from the OS's SIGTERM signal to Spring's SmartLifecycle to draining WebSocket sessions.
+I implemented graceful shutdown for the ZZOL service. On a WebSocket-based real-time game service, shutting down safely comes down to protecting the sessions of users who are in the middle of a game, and that's what this post is about. It records the whole process, from the OS's SIGTERM signal to Spring's SmartLifecycle to draining WebSocket sessions.
 
 ## Why graceful shutdown is needed
 
-ZZOL is a real-time multiplayer game service. Several people connect over WebSocket, play minigames, and then, based on the results, a roulette picks the one who pays. The key point is that **every part of a game depends on the WebSocket connection**.
+ZZOL is a real-time multiplayer game service. Several people connect over WebSocket, play minigames, and then, based on the results, a roulette picks the one who pays. **Every part of a game depends on the WebSocket connection.**
 
 What happens when the server restarts? On a typical HTTP API server, the request-response cycle is short, so you only need to finish the requests already in progress. A WebSocket service is different. A persistent connection stays open between client and server, and game state is synchronized in real time over that connection.
 
@@ -67,7 +67,7 @@ JVM catches SIGTERM via shutdown hook
 JVM begins shutdown sequence
 ```
 
-SIGTERM asks the process to shut down; it doesn't force it. It gives the process time to receive the signal and do its cleanup. SIGKILL (9), on the other hand, is a forced kill the process can't handle. With `kill -9`, the JVM dies immediately without cleaning anything up.
+SIGTERM is a request to shut down, and it gives the process time to receive the signal and do its cleanup. SIGKILL (9), on the other hand, is a forced kill the process can't handle. With `kill -9`, the JVM dies immediately without cleaning anything up.
 
 When the JVM receives SIGTERM, it runs its registered **shutdown hooks**. Spring Boot registers its own shutdown logic as one of these hooks.
 
@@ -109,7 +109,7 @@ SmartLifecycle beans stop (ordered by phase, highest first)
         Redis connections closed
 ```
 
-The key here is the **phase value of SmartLifecycle**. The higher the phase, the earlier `stop()` is called. I set the phase of `WebSocketGracefulShutdownHandler` to `Integer.MAX_VALUE` because WebSocket session draining has to start **first of all**.
+What decides the order is the **phase value of SmartLifecycle**. The higher the phase, the earlier `stop()` is called. I set the phase of `WebSocketGracefulShutdownHandler` to `Integer.MAX_VALUE` because WebSocket session draining has to start **first of all**.
 
 Why first? While cleaning up WebSocket sessions, we may need to access Redis to update room state and save game results to the DB. If the Redis or DB connections close first, the session cleanup throws exceptions. So the order has to be: start WebSocket draining first, and close infrastructure resources only after every session has been cleaned up.
 
@@ -336,4 +336,4 @@ SIGTERM → JVM shutdown hook → Spring ApplicationContext.close() → SmartLif
 - **Setting the SmartLifecycle phase to MAX_VALUE makes its stop() get called first.** WebSocket session cleanup has to start before Redis and the DB shut down so that the cleanup can still access data.
 - **Blocking new connections during shutdown is done in a HandshakeInterceptor.** Check the `isShuttingDown` flag and reject the handshake with `return false`. Without this, shutdown can be delayed indefinitely.
 - **Set the timeout based on the longest game in the domain.** Every game in ZZOL finishes within 5 minutes, so the shutdown timeout is 5 minutes too. An arbitrary timeout either cuts games off if it's too short or delays deploys if it's too long.
-- **Understand the difference between SIGTERM and SIGKILL.** SIGTERM is a shutdown request the process can handle; SIGKILL is not. Graceful shutdown only works with SIGTERM. Use `kill -9` and none of it matters.
+- **Understand the difference between SIGTERM and SIGKILL.** SIGTERM is a shutdown request the process can handle; SIGKILL is not. Graceful shutdown only works with SIGTERM. If you use `kill -9`, all of this is pointless.

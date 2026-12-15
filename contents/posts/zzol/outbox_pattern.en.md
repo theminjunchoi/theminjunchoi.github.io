@@ -43,7 +43,7 @@ I started with the fixes that come to mind first.
 
 **"Why not use CDC, like Kafka + Debezium?"** The current infrastructure is a single MySQL and a single Redis. Bringing up a Kafka cluster and Debezium connectors would multiply the operational complexity several times over. I judged it to be overengineering.
 
-So I had to **solve it within the current stack (Spring Boot 3.x, MySQL, Redis)**. This is where the Transactional Outbox pattern comes in.
+So I had to **solve it within the current stack (Spring Boot 3.x, MySQL, Redis)**. That led me to the Transactional Outbox pattern.
 
 ## What the Transactional Outbox pattern is
 
@@ -134,7 +134,7 @@ flowchart TD
 
 ## Designing the transaction boundary - when to send the event to Redis
 
-Saving the event to the Outbox table is simple. What matters is how you time the relay to Redis Stream so that it happens **only after the transaction has definitely committed**.
+Saving the event to the Outbox table is simple. The part that needs care is timing the relay to Redis Stream so that it happens **only after the transaction has definitely committed**.
 
 ### First attempt: polling only - route everything through the Outbox
 
@@ -161,7 +161,7 @@ After moving every event onto the Outbox polling path, the existing integration 
 
 **Third: noticeable lag on real-time game input.** If in-game actions such as mini-game tap events and card selection pick up a 500ms delay, the game stops being playable.
 
-Routing every event through the Outbox was creating new problems instead of solving the original one.
+By routing every event through the Outbox, I had made new problems while trying to fix one.
 
 ### Second attempt: classify the event publish paths
 
@@ -175,13 +175,13 @@ I went through every `streamPublisher.publish()` call in the codebase and classi
 |Mini-game/racing input|None|Immediate|No|In-game actions where 0.1 seconds matters|
 |Session events, QR codes|None|Near real-time|No|No DB atomicity needed|
 
-The conclusion was clear. **The only path that needed the Outbox was `createRoom()`.** It is the one place where the DB state change and the event publish have to happen atomically in the same transaction.
+From the table it was clear that **the only path that needed the Outbox was `createRoom()`.** It is the one place where the DB state change and the event publish have to happen atomically in the same transaction.
 
 But adding a 500ms polling delay there causes events to arrive out of order. I needed a way to keep atomicity while still guaranteeing 0ms of delay.
 
 ## Why AFTER_COMMIT - Spring's transactional event listener
 
-At this point it helps to go over the transactional event listener that Spring provides. Spring has an annotation called `@TransactionalEventListener`. It lets you receive an event at a specific point in a transaction, and you choose the timing with the `phase` attribute.
+Before going further, I need to go over the transactional event listener that Spring provides. Spring has an annotation called `@TransactionalEventListener`. It lets you receive an event at a specific point in a transaction, and you choose the timing with the `phase` attribute.
 
 |phase|When it runs|Notes|
 |---|---|---|
@@ -231,7 +231,7 @@ sequenceDiagram
     end
 ```
 
-**Normally (green area):** Right after the transaction commits, the `AFTER_COMMIT` listener runs and publishes to Redis immediately. 0ms delay. On success, it moves the Outbox record to PUBLISHED.
+**Normally (green area):** Right after the transaction commits, the `AFTER_COMMIT` listener runs and publishes to Redis immediately, with 0ms delay. On success, it moves the Outbox record to PUBLISHED.
 
 **During a Redis outage (orange area):** If the immediate publish fails, the exception is swallowed. The Outbox record is already committed in the DB as PENDING. 500ms later the worker picks up the PENDING record and retries.
 
@@ -285,7 +285,7 @@ public class OutboxAfterCommitRelay {
 
 There are two places in this method to be careful with.
 
-The first is the `try-catch` that swallows exceptions. An exception thrown in `AFTER_COMMIT` doesn't affect the transaction that has already committed, but catching it explicitly makes sure the failure stays contained.
+The first is the `try-catch` that swallows exceptions. An exception thrown in `AFTER_COMMIT` doesn't affect the transaction that has already committed, but I catch it explicitly so that it fails safely.
 
 The second is the transaction propagation level of `markPublished()`. Spring's `@Transactional` has an attribute called `propagation`.
 
@@ -312,7 +312,7 @@ public Room createRoom(String hostName) {
 }
 ```
 
-The other event publish paths (`broadcastReady()`, `enterRoomAsync()`, mini-game input, and so on) keep publishing directly with `streamPublisher.publish()`. They don't need DB atomicity, and real-time delivery is what matters for them.
+The other event publish paths (`broadcastReady()`, `enterRoomAsync()`, mini-game input, and so on) keep publishing directly with `streamPublisher.publish()`. They don't need DB atomicity, and they have to be real-time.
 
 ## Outbox relay worker - the mistakes in my first implementation
 
@@ -466,14 +466,14 @@ flowchart TB
 
 ## Wrap-up
 
-There were five key decisions in this design.
+I made five main decisions in this design.
 
 First, **classifying the event publish paths**. I initially tried to route every event through the Outbox, and all the existing tests failed. I went through every call and separated "paths that need DB atomicity" from "paths where real-time delivery matters most". Applying the Outbox only to `createRoom()` and keeping direct publishing everywhere else was the starting point of this design.
 
-Second, **adopting the two-stage structure of immediate AFTER_COMMIT publishing + polling retry**. I first picked polling only because of "implementation complexity", and then ran into the problems a 500ms delay causes. When it is applied only to `createRoom()`, `@Transactional` is guaranteed, so the problem I first worried about doesn't exist. Narrowing the scope is what let me bring back the option I had given up on.
+Second, **adopting the two-stage structure of immediate AFTER_COMMIT publishing + polling retry**. I first picked polling only because of "implementation complexity", and then ran into the problems a 500ms delay causes. When it is applied only to `createRoom()`, `@Transactional` is guaranteed, so the problem I first worried about doesn't exist. Because I narrowed the scope, I could bring back the option I had given up on.
 
 Third, **separating the relay worker's transactions from Redis I/O**. I made the mistake of wrapping the whole batch in `@Transactional` and found the risk of a cascading failure. Adding the `IN_PROGRESS` state kept DB connection holding to a minimum.
 
 Fourth, choosing MySQL `SKIP LOCKED` over a Redis lock for concurrency control. The Outbox exists to survive Redis outages, so handing relay concurrency control to Redis would create a circular dependency.
 
-Fifth, **covering the Outbox's at-least-once behavior with consumer idempotency**. The `@RedisLock`-based idempotency logic I had already built absorbs duplicate publishes safely. The new pattern and the existing infrastructure fit together to make the whole system consistent.
+Fifth, **covering the Outbox's at-least-once behavior with consumer idempotency**. The `@RedisLock`-based idempotency logic I had already built absorbs duplicate publishes safely. Between the new pattern and the existing infrastructure, the whole system stays consistent.

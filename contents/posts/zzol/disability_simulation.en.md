@@ -105,7 +105,7 @@ docker start dev-redis
 
 The decisive difference from scenario 1 is between T+32s and T+60s. Lettuce reconnected at T+32s, but **the Stream Container was still STOPPED.** Lettuce only restores the Redis connection. It doesn't manage the lifecycle of `StreamMessageListenerContainer`. Once the Container has fallen into STOPPED, someone has to call `container.start()` explicitly.
 
-This is the main reason Recovery (Level 1) exists. What Lettuce (Level 0) fixes is the connection. Resuming event consumption in the Stream Container is a separate problem, and Recovery fills that gap.
+This is the main reason Recovery (Level 1) exists. Lettuce (Level 0) restores the connection. Resuming event consumption in the Stream Container is a separate problem, and Recovery fills that gap.
 
 After `container.start()` succeeds, Recovery resets `recoveryFailureCounts`. Without that reset, the failure count from the previous outage would stick around, and during the next outage Recovery might try only once and give up. Recovery only looks at consecutive failures happening right now. Past outages play no part.
 
@@ -163,7 +163,7 @@ docker kill --signal=SIGTERM dev-app-blue
 |T+1s|WebSocket session draining starts|
 |T+~30s|No active sessions → shutdown complete|
 
-The readiness state becomes OUT_OF_SERVICE rather than DOWN. To see whether that difference actually matters, you have to think about what would have happened with DOWN.
+Readiness goes to OUT_OF_SERVICE here. To see whether it actually matters that this isn't DOWN, you have to think about what would have happened with DOWN.
 
 If the graceful shutdown had returned DOWN, Docker HEALTHCHECK would have treated it as a failure and tried to restart. But the server is already shutting down because of SIGTERM. **The restart and the shutdown race each other.** Session draining stops, and the WebSocket connections of players in the middle of a game are cut off.
 

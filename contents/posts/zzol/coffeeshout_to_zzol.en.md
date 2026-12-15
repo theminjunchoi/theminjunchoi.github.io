@@ -23,7 +23,7 @@ The persona was centered on coffee too. Our main target was "an office worker wh
 
 After launch, as we collected user feedback, we started seeing a pattern we hadn't expected.
 
-Users weren't using it only for coffee bets. They used it to pick a lunch menu, to decide who on the team takes an errand, and even to pick who gets the penalty at a drinking party. "Coffee" was the context we had assumed; for users it was just "a tool for deciding who gets picked."
+Users weren't using it only for coffee bets. They used it to pick a lunch menu, to decide who on the team takes an errand, and even to pick who gets the penalty at a drinking party. We were the ones who assumed a "coffee" context. To users it was just "a tool for deciding who gets picked."
 
 At that point we saw two problems.
 
@@ -82,13 +82,13 @@ Third, the persona. We widened the base assumption from "an office worker addict
 
 I also want to be clear about what we kept.
 
-The **mini-game → weight adjustment → roulette draw** flow is the same as before. It's the core of the service and the part users actually enjoy. What we changed was the context around this flow, and the flow itself stayed as it was.
+The **mini-game → weight adjustment → roulette draw** flow is the same as before. It's the core of the service and the part users actually enjoy. We changed only the context around it.
 
 We didn't change the tech stack either. The infrastructure, including Redis-based session management, real-time communication over WebSocket, and QR code storage in Oracle Object Storage, stayed as it was. We kept the scope under control so the planning change wouldn't create technical debt.
 
 ## Looking back
 
-What I felt while changing the plan is that users' usage patterns are more honest than a planning document. Even if we define it as "a coffee bet service," users will use it in whatever way is convenient for them. Once we noticed that gap, we couldn't ask users to follow the plan. The service should adapt to the users.
+While changing the plan, I felt that users' usage patterns are more honest than a planning document. Even if we define it as "a coffee bet service," users will use it in whatever way is convenient for them. Once we noticed that gap, we couldn't ask users to follow the plan. The service should adapt to the users.
 
-That doesn't mean changing things blindly. You have to check whether the core feature still holds up, whether the scope of the change is under control, and whether you can keep your existing technical assets, and then decide. In this case we were able to change the shell and keep the substance, which is why we could make the switch quickly.
+That doesn't mean changing things blindly. You have to check whether the core feature still holds up, whether the scope of the change is under control, and whether you can keep your existing technical assets, and then decide. In this case we could change only the shell and keep the substance, so we were able to make the switch quickly.
 

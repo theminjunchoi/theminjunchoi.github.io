@@ -151,7 +151,7 @@ tryLock(waitTime=100ms):
 
 At first I set `waitTime=100`. I was worried that "if tryLock fails because of network latency, won't the event be lost?"
 
-But after checking how Redisson's `tryLock` behaves, that worry turned out to be unnecessary. `waitTime` is **the time to wait when the lock is held, after the request has reached Redis**. It isn't a timeout for the network call itself. When the Redis network fails or the connection fails, tryLock doesn't return false: it **throws an exception** such as `RedisConnectionException` or `RedisTimeoutException`. So false from tryLock means "Redis was reached normally, but the lock was already held."
+But after checking how Redisson's `tryLock` behaves, that worry turned out to be unnecessary. `waitTime` is **the time to wait when the lock is held, after the request has reached Redis**. It isn't a timeout for the network call itself. When the Redis network fails or the connection fails, tryLock **throws an exception** such as `RedisConnectionException` or `RedisTimeoutException` instead of returning false. So false from tryLock means "Redis was reached normally, but the lock was already held."
 
 So a false means "another thread is processing the same event," and the right thing is to give up right away without waiting. Once that processing finishes, the done key gets marked, and if the same event shows up again later, the done key filters it out.
 
@@ -275,7 +275,7 @@ sequenceDiagram
     Note over B: return null - blocked
     B->>R: UNLOCK lock:abc
 ```
-The key is that Thread B checks the done key **once more** right after acquiring the lock. Thread A has already marked it done, so B leaves without entering the business logic.
+Thread B checks the done key **once more** right after acquiring the lock. Thread A has already marked it done, so B leaves without entering the business logic.
 
 ### Fixed implementation (double check)
 
@@ -338,7 +338,7 @@ public Object lock(ProceedingJoinPoint joinPoint) throws Throwable {
 
 The done key check in step 1 is a **performance optimization**. An event that was already processed is skipped with a single `EXISTS`, without taking the lock at all. When the Stream is reread from the beginning after a restart, having dozens of already-processed events all try to acquire the lock would put needless load on Redisson.
 
-The done key check in step 2 is what **guarantees correctness**. Since it checks again while holding the lock, it catches the case where another thread processed the event after this one passed step 1. It's the same structure as the double-checked locking pattern in Java.
+The done key check in step 2 **guarantees correctness**. Since it checks again while holding the lock, it catches the case where another thread processed the event after this one passed step 1. It's the same structure as the double-checked locking pattern in Java.
 
 The `lock.isHeldByCurrentThread()` check is there because calling `unlock()` after the leaseTime has expired and the lock was released automatically throws `IllegalMonitorStateException`.
 
@@ -450,7 +450,7 @@ public record RouletteSpinEvent(
 }
 ```
 
-I also considered using the Redis Stream Entry ID (in the form `1234567890-0`) instead of a UUID. Redis generates Entry IDs itself, so they're guaranteed to be unique. But the Entry ID is the **return value** of `XADD`. When the event object is created, `XADD` hasn't been called yet, so the Entry ID can't be put in the event record. Putting the returned Entry ID back into the event after `XADD` would mean breaking the event's immutability (it's a record). Having the Publisher create `eventId` when it creates the event keeps the meaning clear: this ID identifies this event.
+I also considered using the Redis Stream Entry ID (in the form `1234567890-0`) instead of a UUID. Redis generates Entry IDs itself, so they're guaranteed to be unique. But the Entry ID is the **return value** of `XADD`. When the event object is created, `XADD` hasn't been called yet, so the Entry ID can't be put in the event record. Putting the returned Entry ID back into the event after `XADD` would mean breaking the event's immutability (it's a record). If the Publisher creates `eventId` when it creates the event, it's clear that the ID identifies that event.
 
 When the event is published to Redis Stream, `eventId` is included in the JSON, and when the Consumer reads it, deserialization restores the same `eventId`. Reading the same message twice gives the same `eventId`, so the done key check filters out the second one.
 
@@ -460,7 +460,7 @@ To prevent duplicate processing under Redis Stream's at-least-once delivery, I d
 
 These were the main decisions.
 
-First, the double check is required. The done key check before acquiring the lock is a performance optimization, and the check after acquiring the lock is what guarantees correctness. With only one of them, you either get a race condition or pay for lock acquisitions you didn't need.
+First, the double check is required. The done key check before acquiring the lock is a performance optimization, and the check after acquiring the lock guarantees correctness. With only one of them, you either get a race condition or pay for lock acquisitions you didn't need.
 
 Second, `waitTime=0`, so there's no waiting for the lock. Redisson's tryLock throws an exception on network errors instead of returning false. False means "another thread is processing it," so it gives up right away. The Redis command inside tryLock can still block for as long as Redisson's timeout setting, so I tuned the timeout to 1 second to fail fast.
 

@@ -128,7 +128,7 @@ But even though I gave the container only 2 cores, the server log showed `n_thre
 
 The only thing that got faster from cutting threads was answer generation. To produce one token, a model goes through dozens of computation steps in order. llama splits each step's computation across all its threads, runs them at the same time, and moves to the next step only after every thread finishes. With only 2 cores, 2 of the 4 threads are always waiting for a core to free up. When reading the prompt, each step has a lot of computation, so this waiting gets buried. When generating the answer, it computes one token at a time, so at each step the waiting takes longer than the computation.
 
-Fixing the thread count also changed the earlier numbers that were measured with 4 threads. The 2-core rows in the speed table are actually about 20% faster, and the timeout I had set from those numbers now has slack. The default read timeout is 120 seconds, and the longest scenario measured with 4 threads took 121 seconds, so I had raised it to 240 seconds to keep long alerts from getting cut off. Those alerts have the most log lines attached, which makes them the best ones for comparing the two models.
+Fixing the thread count also changed the earlier numbers that were measured with 4 threads. The 2-core rows in the speed table are actually about 20% faster, and the timeout I had set from those numbers now has slack. The default read timeout is 120 seconds, and the longest scenario measured with 4 threads took 121 seconds, so I had raised it to 240 seconds. Long alerts carry the most log lines and are the best ones for comparing the two models, and I didn't want them cut off.
 
 ### How did I attach it?
 

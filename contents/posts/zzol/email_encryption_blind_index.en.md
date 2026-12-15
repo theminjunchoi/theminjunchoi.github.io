@@ -38,7 +38,7 @@ Second, **equality lookups must work.** Every OAuth login runs `WHERE email = ?`
 
 AES-GCM, however, draws a new value called an IV (Initialization Vector) every time it encrypts and mixes it in. Put simply, an IV is a random starting value that makes the same plaintext produce a different ciphertext each time. So **if you encrypt the same email twice, you get a different ciphertext each time.** This is the correct behavior cryptographically. If the same plaintext always became the same ciphertext, someone looking only at the ciphertext could tell that "these two rows have the same email," and that pattern would leak.
 
-The more correctly you encrypt, the less you can look anything up. Solving that was the heart of this work.
+Done correctly, encryption makes lookups impossible. Solving that was the main problem in this work.
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart LR
 
 **Option 4: split the job between reversible encryption and a blind index.** This is the one I went with.
 
-The key idea is to **split two responsibilities, "keeping the original" and "equality lookup," across two columns.**
+The main idea is to **split two responsibilities, "keeping the original" and "equality lookup," across two columns.**
 
 | Column | Value | Method | Responsibility |
 |---|---|---|---|
@@ -181,7 +181,7 @@ It only handles rows where `email_hash IS NULL`, so it is safe even if the migra
 
 ### 2. I thought there was validation, but it was being bypassed
 
-I had put a `@Size(min = 32)` check on the key properties to stop the service from starting with a short key. But while writing the backfill migration, I realized something: **`@Size` validation only runs when Spring binds the properties.** The migration reads the environment variables directly and builds its objects outside the Spring context, so the validation is silently skipped.
+I had put a `@Size(min = 32)` check on the key properties to stop the service from starting with a short key. But while writing the backfill migration, I realized that **`@Size` validation only runs when Spring binds the properties.** The migration reads the environment variables directly and builds its objects outside the Spring context, so the validation is silently skipped.
 
 The worst case goes like this. If we deploy with an 8-character key accidentally set in the environment variable, the migration backfills every email with that weak key. The app then fails `@Size` validation at startup and doesn't come up, but **the data has already been encrypted with the weak key.** So I made the migration check the key length itself and fail before the backfill if the key is weak. Validation that a framework gives you only applies inside the framework's own execution path. When you use the same code outside that boundary, you have to handle validation yourself.
 
@@ -196,9 +196,9 @@ The worst case goes like this. If we deploy with an 8-character key accidentally
 
 ## Thoughts
 
-Choosing the encryption algorithms didn't take long. AES-256-GCM and HMAC-SHA256 are proven standards, and there isn't much of a choice to make. The actual work came after that: **adding encryption to a system that was already running.** How to convert the existing plaintext data, whether login would break during the conversion, where to stop a weak key: questions like these took up most of the time. The main part of the job was the migration and the edge cases.
+Choosing the encryption algorithms didn't take long. AES-256-GCM and HMAC-SHA256 are proven standards, and there isn't much of a choice to make. Most of the work came after that, in **adding encryption to a system that was already running.** How to convert the existing plaintext data, whether login would break during the conversion, where to stop a weak key: questions like these took up most of the time. The main part of the job was the migration and the edge cases.
 
-All three incidents pointed the same way. Coupang showed that access control alone isn't enough, SKT showed that plaintext storage turns a leak into a disaster, and TVING showed that encryption still works after a breach. Encryption is a second line of defense that keeps data unreadable after someone has already gotten in. It is the same intent as tokenizing emails before passing them to the LLM in [[zzolbot]]: whether personal data is being stored or sent outside, the original value shouldn't cross the boundary.
+All three incidents pointed the same way. Coupang showed that access control alone isn't enough, SKT showed that plaintext storage turns a leak into a disaster, and TVING showed that encryption still works after a breach. Encryption is a second line of defense that keeps data unreadable after someone has already gotten in. It is the same intent as tokenizing emails before passing them to the LLM in [[zzolbot]]. Whether personal data is being stored or sent outside, the original value shouldn't cross the boundary.
 
 What's left is key rotation. With the current structure, a leaked key means re-encrypting everything. As a next step, I'm looking at prefixing the ciphertext with a key version so old and new keys can coexist and rotation can happen gradually.
 

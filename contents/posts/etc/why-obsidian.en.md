@@ -6,9 +6,9 @@ publish: true
 tags:
   - obsidian
 ---
-I've always felt that writing things down matters. Rather than showing off what I had learned or accomplished, I wanted to give my thoughts and the things I studied some structure so I could easily find them again later, and I wanted that to become one more asset of mine. So starting the year before last, I tried blogging with one tool after another, and in the end I wasn't happy with any of them.
+I've always felt that writing things down matters. I wasn't trying to show off what I had learned or accomplished. I wanted to give my thoughts and the things I studied some structure so I could easily find them again later, and I wanted that to become one more asset of mine. So starting the year before last, I tried blogging with one tool after another, and in the end I wasn't happy with any of them.
 ## Productivity
-The one thing I wanted was productivity. In the end, the only reason I blog is to jot down thoughts that pass through my head, and my old [blog built with Nuxt](https://github.com/theminjunchoi/ex-blog) fell short on productivity. I had to open my laptop to write a single post, and I padded posts and hunted for pretty sentences just so my writing would look impressive. Even when I recorded what I studied, most of it was focused on tidying things up rather than on learning. Looking back now, every single part of it seemed to eat up far too much time. That's when I found Obsidian.
+The one thing I wanted was productivity. In the end, the only reason I blog is to jot down thoughts that pass through my head, and my old [blog built with Nuxt](https://github.com/theminjunchoi/ex-blog) fell short on productivity. I had to open my laptop to write a single post, and I padded posts and hunted for pretty sentences just so my writing would look impressive. Even my study notes were mostly about tidying things up, with little focus on actually learning. Looking back now, every single part of it seemed to eat up far too much time. That's when I found Obsidian.
 ## The current blog
 ### obsidian
 I found out about Obsidian while reading a book called Building a Second Brain. I started using it because it is good at showing how notes relate to each other, and there are lots of plugins, so it seems easy to customize for how I use it. These are the plugins I use.

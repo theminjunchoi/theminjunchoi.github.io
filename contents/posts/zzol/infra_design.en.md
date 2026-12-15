@@ -27,7 +27,7 @@ Early on, when the service ran as a single instance, I ran load tests to measure
 With these settings, about 250 users can be connected at the same time. What happens if more users show up?
 
 ## Options for a distributed setup
-On a limited budget, you look at scaling out before scaling up. But that brings another problem. Right now the service keeps game session data only **in memory**, not in a DB. That means every user in the same game session has to keep their **WebSocket connection on the same instance**.
+On a limited budget, you look at scaling out before scaling up. But that brings another problem. Right now the service keeps game session data only **in memory**, without a DB. That means every user in the same game session has to keep their **WebSocket connection on the same instance**.
 
 If we simply scale out without thinking about this, users in the same game session can end up connected to different instances. Each instance would then have a different game state, and **game synchronization would break**.
 

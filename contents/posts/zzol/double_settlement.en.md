@@ -15,7 +15,7 @@ While designing the season ranking feature, I found that with the current struct
 
 ## The problem
 
-Season ranking adds points based on the place you get in a mini-game. First place gets 100 points, second place gets 70, and points accumulate over a month to determine tiers and rankings. The unit of settlement is a single game, not a room. If a room plays three games, settlement happens three times.
+Season ranking adds points based on the place you get in a mini-game. First place gets 100 points, second place gets 70, and points accumulate over a month to determine tiers and rankings. Settlement happens once per game, so if a room plays three games, it happens three times.
 
 ZZOL uses Redis Stream to pass events between servers, and every consumer is a broadcast consumer: every server receives every event and handles it on its own. There's a reason for this. A WebSocket connection is attached to one server, and whoever publishes an event doesn't know which server the recipients are connected to. So every server receives the event and forwards it only to its own connected users. For a server with no relevant users, the message just passes by.
 
@@ -115,7 +115,7 @@ This structure has the following advantages.
 - No new infrastructure. Only the consumption model changes, on top of the Redis Stream I already use.
 - The existing notification streams are untouched. Only the settlement stream is consumed as a work queue.
 
-Consumer Groups don't eliminate duplicates completely, though. If a server dies right before sending the acknowledgement (ACK), the same message is delivered again. So the final structure has two layers of defense. The Consumer Group removes duplicate delivery in normal operation, and the unique constraint on the settlement ledger makes redeliveries after a failure harmless. Option 1 wasn't dropped. It became the last line of defense.
+Consumer Groups don't eliminate duplicates completely, though. If a server dies right before sending the acknowledgement (ACK), the same message is delivered again. So the final structure has two layers of defense. The Consumer Group removes duplicate delivery in normal operation, and the unique constraint on the settlement ledger makes redeliveries after a failure harmless. Option 1 is still there, moved to the last line of defense.
 
 ## How the code changed
 
@@ -170,7 +170,7 @@ The end of the flow is the interesting part. After settlement finishes, the rank
 
 It's true that rooms don't get mixed. But two things get in the way.
 
-First, there's no way to tell what "my room" is. It seems like you could go by whether the room is in my memory, but room creation events are broadcast too, so a copy of each room created after the switch also exists in the old server's memory. Having a copy of a room and owning it are two separate things.
+First, there's no way to tell what "my room" is. It seems like you could go by whether the room is in my memory, but room creation events are broadcast too, so a copy of each room created after the switch also exists in the old server's memory. A server can have a copy of a room without owning it.
 
 Second, coming up with an ownership rule means solving the distribution problem ("who processes this message?") yourself in application code. Who takes over when the owner dies, and how do you close the gap where nobody thinks a message is theirs and it gets lost? All of that comes along with it. The Consumer Group is Redis's existing answer to that distribution problem.
 
@@ -201,7 +201,7 @@ There was one thing the tests didn't catch. The self-recovery logic for when the
 
 ## Results
 
-What this change really does is split consumption models by the nature of each event, on top of the same stream infrastructure. Applying a Consumer Group was the means to that.
+The main change here is that consumption models are now split by the nature of each event, on top of the same stream infrastructure. The Consumer Group is how I did that.
 
 Before, every event was consumed through a single broadcast model, and that was fine as long as its assumption held. The assumption broke the first time an event that updates global state showed up, and after comparing the alternatives, the answer was a Consumer Group.
 
@@ -212,6 +212,6 @@ With this structure, I got the following.
 - Notifications go out as broadcasts and settlements go through a work queue, so each event uses the consumption model that fits it.
 - The number of pending and isolated messages is observed through metrics that Redis reports directly, instead of approximations.
 
-Broadcast is still the default consumption model for ZZOL's real-time notifications, and only the settlement stream is consumed as a work queue. Neither is the better technology in general. Different kinds of events just call for different ways of consuming them.
+Broadcast is still the default consumption model for ZZOL's real-time notifications, and only the settlement stream is consumed as a work queue. One isn't better than the other. They fit different kinds of events.
 
 Now, even if a deploy goes out in the middle of a game, I don't have to worry about points.

@@ -9,7 +9,7 @@ tags:
 ---
 Previous retrospective: [[retrospect-2023]]
 
-The first half of 2024 has already gone by. I was discharged from the military two weeks ago and I've been living pretty busily since. That doesn't mean I've been studying that hard: I've been getting ready to move out on my own and catching up with people I couldn't see for a while. At school I've only finished four semesters, and coming back in the middle of the academic year seems hard, so I plan to return next year. In the meantime I'm going to start as an undergraduate researcher in the second half of this year.
+The first half of 2024 has already gone by. I was discharged from the military two weeks ago and I've been living pretty busily since. Not that I've been studying that hard. I've been getting ready to move out on my own and catching up with people I couldn't see for a while. At school I've only finished four semesters, and coming back in the middle of the academic year seems hard, so I plan to return next year. In the meantime I'm going to start as an undergraduate researcher in the second half of this year.
 
 These are my goals for this half of the year.
 > - Work out consistently (goal: 80kg body weight, 43kg skeletal muscle mass)

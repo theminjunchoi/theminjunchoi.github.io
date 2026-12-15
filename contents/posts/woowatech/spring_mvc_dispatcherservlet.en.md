@@ -395,7 +395,7 @@ public class RequestMappingHandlerAdapter extends AbstractHandlerMethodAdapter {
 	}
 }
 ```
-Here too, what matters is the call to invokeHandlerMethod, which is how the request gets delegated to the controller.
+Here too, the part to look at is the call to invokeHandlerMethod. That call is how the request gets delegated to the controller.
 ```java
 public class RequestMappingHandlerAdapter extends AbstractHandlerMethodAdapter {
 
@@ -657,7 +657,7 @@ Here is the processing flow of Spring MVC's `DispatcherServlet` as a list:
 3. **HandlerMapping**:
     - Finds and returns the controller that matches the request
 4. **HandlerAdapter**:
-    - Acts as the adapter for calling the controller method
+    - The adapter that calls the controller method
     - Handles parameters with the right `ArgumentResolver` and the return value with a `ReturnValueHandler`
 5. **ArgumentResolver**:
     - Creates the parameter values for the controller method and passes them in

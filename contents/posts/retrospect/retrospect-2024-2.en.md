@@ -28,7 +28,7 @@ The application process takes a lot of time. Luckily I was still on military lea
 Going through the pre-course and the final coding test, I really felt that there are a lot of people who are good at coding wherever you go. At the time I mostly felt anxious and inferior around them, but looking back now, it was a chance to become a bit more humble and a time when I could find things to learn from them.
 
 ![[스크린샷 2024-12-29 오전 12.40.35.png]]
-I tried on purpose not to get my hopes up on the day of the announcement, but I remember being incredibly nervous. Since this chance came my way with some luck, I hope I take part fully this year too and learn and feel a lot.
+I tried on purpose not to get my hopes up on the day of the announcement, but I remember being really nervous. Since this chance came my way with some luck, I hope I take part fully this year too and learn and feel a lot.
 ### Undergraduate research
 I started as an undergraduate researcher at the same time I started living on my own. Before enlisting, I had reached out to a professor about his lab, and a spot happened to open up right around my discharge, so I was lucky enough to start right away.
 

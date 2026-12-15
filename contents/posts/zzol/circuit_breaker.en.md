@@ -229,7 +229,7 @@ Why 30 seconds? When Oracle Object Storage goes down, it usually either recovers
 
 **permittedNumberOfCallsInHalfOpenState: 3**
 
-HALF_OPEN allows 3 trial calls. Allowing only 1 could lead to a wrong decision because of something transient like network jitter, and allowing too many could put load on a service that is still unstable. With 3, at least 2 have to succeed before the circuit moves to CLOSED, which is a reasonable way to judge whether the service has recovered.
+HALF_OPEN allows 3 trial calls. Allowing only 1 could lead to a wrong decision because of something transient like network jitter, and allowing too many could put load on a service that is still unstable. With 3, at least 2 have to succeed before the circuit moves to CLOSED, so it can judge recovery reasonably well.
 
 **automaticTransitionFromOpenToHalfOpenEnabled: true**
 
@@ -390,7 +390,7 @@ static class TestConfig {
 }
 ```
 
-### The key test case
+### The main test case
 
 The most important integration test is "does the fallback throw `StorageServiceException` after the retries fail?"
 
@@ -431,7 +431,7 @@ management:
 
 Prometheus metrics are collected automatically as well. Resilience4j is integrated with Micrometer, so circuit breaker state transitions, failure rates, call counts, and so on show up as metrics without extra work. On top of that, I recorded upload successes and failures as custom metrics so they can be checked on a Grafana dashboard.
 
-## Key points
+## Main points
 
 - **Retry**: recovers from transient failures. It shouldn't retry on every exception, though. Use retryExceptions to limit clearly what gets retried.
 - **Circuit Breaker**: protects resources during a sustained outage. Set slidingWindowSize and failureRateThreshold to match the service's traffic pattern.

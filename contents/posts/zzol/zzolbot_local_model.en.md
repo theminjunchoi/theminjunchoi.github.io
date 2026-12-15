@@ -15,7 +15,7 @@ series: ZZOL Dev Log
 
 ### Why a small local model?
 
-At my job, and here at ZZOL too, I'm interested in models we serve ourselves rather than commercial models like Gemini, for security and cost reasons. Lately I've been thinking about how big the gap between the two actually is, and how it could be closed.
+At my job, and here at ZZOL too, I'm more interested in local models we serve ourselves than in commercial models like Gemini, for security and cost reasons. Lately I've been thinking about how big the gap between the two actually is, and how it could be closed.
 
 In the [[zzolbot_eval_harness|eval harness]] post, I set things up so I could keep the prompt and inputs fixed and swap only the model. So the first thing I did after finishing the harness was put a model that runs on my laptop where Gemini used to be called and run the same eval set. Gemini scored 91% and the 1.5B model scored 45%.
 
@@ -73,7 +73,7 @@ It answered "no evidence" 54 times out of 66, and the 30 of those where the trut
 
 But the total score came out at 45%. The grader looks at the evidence and the cause along with the verdict, so an answer with the right verdict still fails if the cause is vague.
 
-**Most of the score came from answering strategy rather than skill.** Just saying it didn't know was enough to get all 18 negatives right. I'm glad I mixed positives and negatives properly in the eval set.
+**Most of the score came from its answering strategy, and very little from skill.** Just saying it didn't know was enough to get all 18 negatives right. I'm glad I mixed positives and negatives properly in the eval set.
 
 ## What exactly can't it do?
 
@@ -199,7 +199,7 @@ So I checked whether that was really the cause. I kept the model, the training s
 
 **What I could say at this point was that the ratio and the tendency move together.** All three runs point the same way. The only thing I changed was the verdict ratio in the data, and the model's verdict ratio followed it. It seems the weights that decide how often it says there's evidence got adjusted to match the training ratio.
 
-I can't say 70:30 is the best of the three. I don't think an eval set of 33 scenarios can resolve the differences between the three runs. So choosing run 3 was closer to picking one point that met both conditions than to finding an optimum.
+I can't say 70:30 is the best of the three. I don't think an eval set of 33 scenarios can resolve the differences between the three runs. So when I chose run 3, I didn't really find an optimum. I just picked a point that met both conditions.
 
 ### Is it about model size?
 
@@ -308,7 +308,7 @@ Either way, it fell short of the baseline, so I didn't adopt it.
 
 ## Training results
 
-Putting it together:
+Put together, the results look like this.
 
 | | Citation passed | False positives (claimed) | Reward |
 |---|---|---|---|
@@ -384,7 +384,7 @@ Lining up the scenarios each one fails, only one overlaps.
 | Only Gemini wrong | 2 |
 | Only 1.5B wrong | 4 |
 
-They don't look like two models at the same level so much as two models that get different things wrong.
+The scores are close, but they seem to be getting different things wrong.
 
 That can be read as a routing signal. If the local model handles most alerts and hands off to the big model only when it's unsure, I could probably see where the line between cost and quality falls.
 
@@ -396,7 +396,7 @@ I measured quality only, not speed. Every number here came from a MacBook, so be
 
 First, I was surprised at how good the basic reasoning of a small model is. On the important scenarios it matched alerts to logs almost the same way Gemini did, which was better than I expected.
 
-I was also reminded once again that fine-tuning is simple weight adjustment rather than learning. I realized that the ratio of data types in the training set is also an important factor in that adjustment, so setting up training data that looks as much like the real situation as possible seems to be the key. For this work I gathered statistics on the frequency and types of errors in real production and personally reviewed about 200 key scenarios to train on, and that process probably took the longest.
+I was also reminded once again that fine-tuning only adjusts weights and doesn't really learn anything. I realized that the ratio of data types in the training set also matters a lot in that adjustment, so I think the training data has to look as much like the real situation as possible. For this work I gathered statistics on the frequency and types of errors in real production and personally reviewed about 200 main scenarios to train on, and that process probably took the longest.
 
 Some things were solved by adjusting weights alone, but if I need it to do harder work later, I think I should grow the model's parameter count and size instead of fixating on fine-tuning.
 

@@ -17,7 +17,7 @@ Whenever a message like that came in, a developer would stop what they were doin
 
 I wanted to get rid of that repetition. I wanted a setup where a developer asks in plain language and a bot calls the tools on its own and comes back with a diagnosis. The result is ZzolBot.
 
-The starting point for this post was the write-up from Toss Place's data analytics team about their [data bot 'PANDA'](https://toss.tech/article/da-assistant-panda). PANDA hands data analysts' ad-hoc analysis requests to an LLM. Our problem was the ops monitoring stack rather than data, but the idea of "passing a repeated pattern to a bot" was the same.
+The starting point for this post was the write-up from Toss Place's data analytics team about their [data bot 'PANDA'](https://toss.tech/article/da-assistant-panda). PANDA hands data analysts' ad-hoc analysis requests to an LLM. Their problem was data and ours was the ops monitoring stack, but the idea of "passing a repeated pattern to a bot" was the same.
 
 ## The route developers kept repeating
 
@@ -27,7 +27,7 @@ Before ZzolBot, two situations kept coming up.
 
 **Even a single simple number required connecting to the server directly.** To answer something like "how many users have signed up so far?", we had to SSH into the production server, start mysql, and run the query by hand. It wasn't even diagnosis, just pulling some data, but the path to it was long and slow.
 
-In both cases, **the data was already there.** The information we needed was already inside the system. The problem was that getting it out had to go through a person's hands, and those hands were walking the same route every time. Automating that repetition was where ZzolBot started.
+In both cases, **the data was already there.** The information we needed was already inside the system. But getting it out had to go through a person's hands, and those hands walked the same route every time. ZzolBot started as a way to automate that repetition.
 
 ## ZzolBot's 7 tools
 
@@ -47,7 +47,7 @@ The three domain tools (room_state, outbox_events, sql_query) query the producti
 
 ## How ZzolBot works
 
-When ZzolBot gets a question, the LLM (Gemini) calls a tool, looks at the result, and decides what to do next, and it repeats that loop. The LLM walks the route a person used to walk: open Grafana, check Tempo, query the DB. What we did was give the LLM tools and put guards around them so they run safely.
+When ZzolBot gets a question, the LLM (Gemini) calls a tool, looks at the result, and decides what to do next, and it repeats that loop. The LLM walks the route a person used to walk: open Grafana, check Tempo, query the DB. We gave the LLM tools and put guards around them so they run safely.
 
 The overall flow looks like this.
 
@@ -150,7 +150,7 @@ ZzolBot doesn't use static examples. It keeps the 20 most recent answers the tea
 
 Picking the 5 is deterministic too. The pool is shuffled using the question text as the seed, and the first 5 are taken. The same question always gets the same 5, so determinism holds.
 
-The better the bot's answers, the better the pool, and the better the pool, the better the bot. It's a self-reinforcing loop.
+The better the bot's answers, the better the pool, and the better the pool, the better the bot, so the loop feeds itself.
 
 ```mermaid
 flowchart TD
@@ -200,4 +200,4 @@ The first version worked, but we couldn't put it in production. The LLM called t
 
 The boundary of 7 tools, guaranteed determinism, PII tokenization, and the 4-layer SQL guard are what made it possible to put ZzolBot into production.
 
-Using AI well doesn't necessarily mean using the best model or writing the most complex prompt. What mattered in the end was pinning down the actual pain point in the domain and shaping everything around the LLM so it could work safely in that spot. ZzolBot is one result of that process.
+Using AI well doesn't have to mean using the best model or writing the most complex prompt. For us, the important work was finding the actual pain point in the domain and shaping everything around the LLM so it could work safely in that spot. ZzolBot is one result of that process.

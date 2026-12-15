@@ -77,7 +77,7 @@ I picked the best-fitting threshold by choosing it on 32 scenario types and scor
 
 When I computed ranges for these three, though, all of them span from negative to positive, so none of this is settled. With 33 scenarios I can't tell which of the four trained versions is better.
 
-One thing is certain: contrast pair training doesn't get past 91% no matter where the threshold goes. It outputs probabilities that are almost always close to 0 or 1, so moving the threshold by any reasonable amount doesn't change its verdicts. The 3 types it gets wrong aren't near misses either. It gets them wrong with full confidence.
+What I can say for sure is that contrast pair training doesn't get past 91% no matter where the threshold goes. It outputs probabilities that are almost always close to 0 or 1, so moving the threshold by any reasonable amount doesn't change its verdicts. The 3 types it gets wrong aren't close calls either; it is fully confident on all of them.
 
 ### Does the model know when it's wrong?
 
@@ -92,7 +92,7 @@ So I measured whether confidence alone can pick out the wrong answers. This uses
 | Ratio training | 0.850 |
 | Contrast pair training | 0.678 |
 
-At 0.678, contrast pair training is close to guessing, because it is as confident when it's wrong as when it's right. As we saw above, it was confident on the 3 types it got wrong too, so this was expected. That means sending only the low-confidence answers to Gemini won't work with this model. The ratio training version, on the other hand, is at 0.850. It is clearly less confident when it's wrong, so handing off only the low-confidence answers filters out wrong answers fairly well. Its accuracy is lower than contrast pair training, but it's the one that knows when it's wrong.
+At 0.678, contrast pair training is close to guessing, because it is as confident when it's wrong as when it's right. As we saw above, it was confident on the 3 types it got wrong too, so this was expected. That means sending only the low-confidence answers to Gemini won't work with this model. The ratio training version, on the other hand, is at 0.850. It is clearly less confident when it's wrong, so handing off only the low-confidence answers filters out wrong answers fairly well. Its accuracy is lower than contrast pair training, but this version is better at knowing when it's wrong.
 
 ### Would combining them help?
 
@@ -109,7 +109,7 @@ Every combination beats contrast pair training on its own. Time contrast pairs a
 
 But here too the range dipped below zero, so I couldn't say the combination was really better, and I didn't use it.
 
-At this point it looked like the first training run really did make the model better, but most of what I tried after that only changed how often it said there was evidence. Whatever I measured, things seemed to improve, but with 33 scenarios none of the results were ever certain. So I decided to check whether the problem was in how I was evaluating rather than in the model.
+At this point it looked like the first training run really did make the model better, but most of what I tried after that only changed how often it said there was evidence. Whatever I measured, things seemed to improve, but with 33 scenarios none of the results were ever certain. So I decided to look at how I was evaluating instead of at the model.
 
 ## Is it the evaluation?
 
@@ -220,7 +220,7 @@ For each of the 29 alerts, I counted whether the bot can see the logs that show 
 
 At least 12 types, 41% of the total, are ones where the bot can't find evidence. No matter how good I make the model, that won't change. Checking the 9 unknowns would mean deliberately triggering alerts on the production server, so I didn't. The real share could be higher than 41%, up to 72%.
 
-The part that confused me while counting was that what matters is whether the failure that caused the alert shows up in the logs, not whether the alert itself does. `CircuitBreakerOpen` doesn't log that the circuit breaker opened, but the failures that made it open are logged at ERROR. If I had counted by whether the alert itself is logged, I would have wrongly marked it as not visible.
+What confused me while counting was that I had to check whether the failure behind the alert shows up in the logs. Whether the alert itself shows up doesn't matter. `CircuitBreakerOpen` doesn't log that the circuit breaker opened, but the failures that made it open are logged at ERROR. If I had counted by whether the alert itself is logged, I would have wrongly marked it as not visible.
 
 IP blocking is the opposite.
 

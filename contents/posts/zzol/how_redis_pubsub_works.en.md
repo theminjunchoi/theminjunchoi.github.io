@@ -31,7 +31,7 @@ When a client runs `SUBSCRIBE room.events`, Redis looks up the channel in the `p
 
 ### How a message flows
 
-Let's take a player changing their Ready state in Coffeebbang as an example.
+As an example, I'll follow a player changing their Ready state in Coffeebbang.
 
 #### 1. The client sends a message over WebSocket
 
@@ -118,7 +118,7 @@ Reading it:
 - `$11`: an 11-byte string → `room.events`
 - `$152`: a 152-byte string → the JSON message
 
-Here is what that looks like inside Lettuce
+In Lettuce's code, it looks like this
 
 ```java
 // inside Lettuce
@@ -158,11 +158,11 @@ future.addListener(writeCompleteListener);
 
 Internally, Netty uses **event loop** threads to handle I/O for many connections efficiently. A single thread can manage thousands of connections at once, which is far more efficient than the traditional approach of creating a thread per connection.
 
-In the end, the data goes out to the Redis server over a TCP socket.
+Finally, the data goes out to the Redis server over a TCP socket.
 
 #### 6. How the Redis server handles the message
 
-The Redis server runs on a **single-threaded event loop**. How can it handle thousands of concurrent connections without multithreading? The answer is **I/O multiplexing**.
+The Redis server runs on a **single-threaded event loop**. How can it handle thousands of concurrent connections without multithreading? It does this with **I/O multiplexing**.
 
 **What is I/O multiplexing?**
 
@@ -315,7 +315,7 @@ public void handle(PlayerReadyEvent event) {
 }
 ```
 
-The key point here is that **data lookups are handled immediately in local memory**. There's no network call and no serialization or deserialization. Redis acts only as a message broker that propagates change events.
+Here, **data lookups are handled immediately in local memory**. There's no network call and no serialization or deserialization. Redis acts only as a message broker that propagates change events.
 
 #### 9. The client receives the result
 
@@ -349,7 +349,7 @@ The network hops in the whole message propagation path are:
 Within the same region, this adds roughly 1 to 5ms of delay, which is hard for a person to notice.
 #### Communicating across language boundaries
 
-One interesting thing is that this whole process **crosses the boundaries of several languages and protocols**.
+What I found interesting is that this whole process **crosses the boundaries of several languages and protocols**.
 
 - The Java application publishes an event
 - Lettuce (Java) converts it to RESP

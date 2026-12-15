@@ -10,7 +10,7 @@ tags:
   - websocket
 series: ZZOL Dev Log
 ---
-I added rate limiting to ZZOL. This post goes beyond "let's limit requests" and records how I reasoned about it: why HTTP and WebSocket need different strategies even though both are about protecting the same server, and why each setting has the value it does.
+I added rate limiting to ZZOL. This post covers more than "let's limit requests." It records how I reasoned about it: why HTTP and WebSocket need different strategies even though both are about protecting the same server, and why each setting has the value it does.
 
 ## Why the server needed to protect itself
 
@@ -32,7 +32,7 @@ Take `POST /rooms`. A request that reaches the application is already holding a 
 
 If Nginx cuts them off first, that cost is zero. The traffic never reaches the app server at all.
 
-Then could Nginx handle WebSocket messages too? The answer is **no.** What Nginx can limit stops at the WebSocket handshake (the HTTP Upgrade request). After the handshake, it's just a TCP stream, and Nginx can't parse the STOMP frames going over it. Only an application that understands STOMP can tell "whether this message is a game action, and how many per second are being sent."
+Then could Nginx handle WebSocket messages too? **It can't.** What Nginx can limit stops at the WebSocket handshake (the HTTP Upgrade request). After the handshake, it's just a TCP stream, and Nginx can't parse the STOMP frames going over it. Only an application that understands STOMP can tell "whether this message is a game action, and how many per second are being sent."
 
 So it came out like this.
 
@@ -52,7 +52,7 @@ Client → Nginx (HTTP Rate Limit) → Spring Boot (WebSocket Msg Rate Limit)
 
 ## Nginx rate limiting: how I chose the values
 
-I set up per-API rate limiting with Nginx's `limit_req_zone`. The config syntax is less important here than **why each value is what it is**.
+I set up per-API rate limiting with Nginx's `limit_req_zone`. I'll skip the config syntax and focus on **why each value is what it is**.
 
 ### Room creation API - rate=2r/s, burst=4
 
@@ -158,4 +158,4 @@ I implemented rate limiting for server self-protection in two layers.
 
 The goal was the same, "protect the server," but the protocol differences between HTTP and WebSocket meant the strategies had to differ. HTTP is request-response, so it's efficient to cut requests off at the front. WebSocket is a stream of messages over a long-lived connection, so it has to be handled in the application, which can parse what's in the messages.
 
-Every setting came from the domain's usage pattern and load test data. "A team makes one room at lunch and plays a round" is normal use, and anything outside that range is abnormal. The core of rate limiting here was defining that boundary from data.
+Every setting came from the domain's usage pattern and load test data. "A team makes one room at lunch and plays a round" is normal use, and anything outside that range is abnormal. Setting rate limits here mostly meant defining that boundary from data.

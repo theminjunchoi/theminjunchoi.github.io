@@ -20,7 +20,7 @@ ZZOL is a game service where several people play together in real time. We had b
 
 At first I thought it was just a simple bug. But as the same feedback kept coming in, I realized there was a pattern.
 ### Looking at the monitoring data
-To understand the problem, I went through our monitoring logs. When I traced the moments where users dropped out, they had something in common: most of them happened **right after a screen transition**. Digging further, I found logs showing the WebSocket connection dropping and reconnecting just before the user fell out. The connection dropped for a variety of reasons.
+To understand the problem, I went through our monitoring logs. When I traced the moments where users dropped out, they had something in common. Most of them happened **right after a screen transition**. Digging further, I found logs showing the WebSocket connection dropping and reconnecting just before the user fell out. The connection dropped for a variety of reasons.
 
 - Switching between apps (going from Chrome to KakaoTalk and back)
 - Short mobile network drops (WiFi ↔ LTE switches, a briefly weak signal)
@@ -38,7 +38,7 @@ In ZZOL, several people gather in a room and play a mini-game, and then a roulet
 Enter room → Lobby → Mini-game → Results → Roulette → Who pays
 ```
 
-There is one key constraint here: **every player always has to be looking at the same screen.** When the host presses the "next step" button, every player's screen has to switch at the same time. If even one person is on a different screen, the game doesn't work.
+There is one hard constraint here. **Every player always has to be looking at the same screen.** When the host presses the "next step" button, every player's screen has to switch at the same time. If even one person is on a different screen, the game doesn't work.
 
 We implemented this synchronization with WebSocket. When the host presses the button, the server broadcasts a screen transition message to every client, and each client moves to that screen when it receives the message.
 
@@ -50,7 +50,7 @@ Here is a concrete scenario. Player 1 (the host) and Player 2 are on the results
 
 Player 2 comes back to the browser and the WebSocket reconnects. But the server has already sent the message, so it doesn't send it again. Player 2 is left alone on the results screen and can't follow the rest of the game.
 
-It isn't only that the screen is different; the game progress itself gets out of step. Player 2 doesn't see the roulette result and can't follow the next steps either. Refreshing doesn't help, because the page still doesn't sync with the game state that has already moved on. In the end they have to leave the room and come back in, or start the game over from the beginning.
+Besides the screen being different, the game progress itself gets tangled. Player 2 doesn't see the roulette result and can't follow the next steps either. Refreshing doesn't help, because the page still doesn't sync with the game state that has already moved on. They end up having to leave the room and come back in, or start the game over from the beginning.
 
 ## Looking for a solution
 
@@ -64,13 +64,13 @@ First, it didn't fit the existing architecture. We were already using Redis for 
 
 Second, the nature of our games meant we'd have a "message flood" problem. Take the racing game: player positions are updated in real time, so dozens of messages go back and forth every second. If a client is disconnected for 3 seconds and then reconnects, hundreds of position update messages that piled up in the meantime arrive all at once. The client stutters while it works through that old data in order, and old position data is meaningless anyway.
 
-RabbitMQ is optimized for "preventing message loss." Its goal is to deliver every message, in order, without missing any. A real-time game is different: the current state matters more than past data. What we needed was "syncing the current state" rather than "redelivering every message."
+RabbitMQ is optimized for "preventing message loss." Its goal is to deliver every message, in order, without missing any. In a real-time game, the current state matters more than past data. We needed to sync the current state, and we didn't need every message redelivered.
 
 Third, the lifetime of a game was short. A room is created, and when the game ends it is deleted. It lasts an hour at most. Creating a queue for every room and cleaning it up afterwards adds overhead, and it was too heavy a solution for something that lives that briefly.
 
 ### Building it ourselves on Redis Stream
 
-In the end we decided to build it ourselves using Redis Stream, which we were already using.
+So we decided to build it ourselves on Redis Stream, which we were already using.
 
 The core idea is simple. Important messages are stored in a Redis Stream, and the client remembers the ID of the last message it received. When it reconnects, it asks the server, "if there are any messages after this ID that I missed, give them to me."
 
@@ -139,7 +139,7 @@ First, saving the streamId. Every time a WebSocket message comes in, its streamI
 
 Second, detecting reconnects. The client detects when the WebSocket connection drops and comes back. At that point it calls the Recovery API with the streamId it saved.
 
-Third, handling the recovered messages. The client processes the messages it got back from the Recovery API. There is an important design decision here: for screen transition messages, it processes **only the last one**. Several screen transitions may have happened while the client was disconnected, say from the results screen to the roulette, and from the roulette to the screen showing who pays. There's no need to go through every step in between; the client can go straight to the final state, the who-pays screen.
+Third, handling the recovered messages. The client processes the messages it got back from the Recovery API. We made one important design decision here. For screen transition messages, it processes **only the last one**. Several screen transitions may have happened while the client was disconnected, say from the results screen to the roulette, and from the roulette to the screen showing who pays. There's no need to go through every step in between; the client can go straight to the final state, the who-pays screen.
 
 Fourth, routing to subscribers. State sync messages that aren't screen transitions are delivered to the subscribers for that screen. For example, card game state messages are routed so that the card game screen component handles them.
 
@@ -229,4 +229,4 @@ Second, client-driven recovery. The server doesn't push everything out automatic
 
 Third, jumping to the last state. For screen transition messages, the client goes straight to the final state without stepping through everything in between.
 
-It might seem like bringing in a message broker like RabbitMQ would solve this automatically, but given the nature of our domain, it could actually cause problems. When the goal is "syncing the current state" and not "preventing the loss of every message," building only as much as we needed ourselves was the better fit.
+It might seem like bringing in a message broker like RabbitMQ would solve this automatically, but given the nature of our domain, it could actually cause problems. Our goal was to sync the current state, and we didn't need to keep every message from being lost, so building only as much as we needed ourselves was the better fit.

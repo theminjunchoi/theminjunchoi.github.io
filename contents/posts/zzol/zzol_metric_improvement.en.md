@@ -13,7 +13,7 @@ Every real-time event in ZZOL goes through Redis Stream: joining a room, picking
 
 ## What the existing monitoring was missing
 
-The Grafana dashboard already had CPU, memory, JVM GC, HTTP latency, the HikariCP connection pool, and WebSocket connection counts. Basic system metrics and HTTP traffic were well covered. But the main data path in ZZOL runs through Redis Stream rather than HTTP.
+The Grafana dashboard already had CPU, memory, JVM GC, HTTP latency, the HikariCP connection pool, and WebSocket connection counts. Basic system metrics and HTTP traffic were well covered. But the main data path in ZZOL is Redis Stream.
 
 ```
 Client → WebSocket → Spring Boot → Redis Stream → EventDispatcher → Consumer → WebSocket → Client
@@ -21,7 +21,7 @@ Client → WebSocket → Spring Boot → Redis Stream → EventDispatcher → Co
 
 A user's game action comes in over WebSocket and is published to Redis Stream. `EventDispatcher` consumes it, runs the game logic, and broadcasts the result back over WebSocket. If there is a delay anywhere on this path, the user thinks "I tapped and nothing happened." Yet nothing on this path measured time.
 
-Put concretely, there were four problems.
+There were four specific problems.
 
 First, I wasn't measuring end-to-end latency from publish to consume for Redis Stream messages. If a `TapCommandEvent` in the racing game is processed 100ms late, users feel it right away, and I had no way to detect it.
 
@@ -94,7 +94,7 @@ histogram_quantile(0.95, sum(rate(redis_stream_e2e_latency_seconds_bucket[1m])) 
 
 Adding the `recordLatency()` call to `EventDispatcher` required one decision. If metric collection fails, should the whole event handling fail with it?
 
-Obviously not. Metrics are a side feature. Game event handling shouldn't stop because the Timer wasn't initialized or Micrometer threw an exception internally. So I wrapped `recordLatency()` in its own try-catch to isolate it.
+Obviously not, since metrics are a side feature. Game event handling shouldn't stop because the Timer wasn't initialized or Micrometer threw an exception internally. So I wrapped `recordLatency()` in its own try-catch to isolate it.
 
 ```java
 public void handle(BaseEvent event) {
@@ -113,7 +113,7 @@ public void handle(BaseEvent event) {
 }
 ```
 
-The existing catch wrapped the entire event handling, so if `recordLatency()` blew up inside it, the event handling would be caught and skipped along with it. A metric failure should log a message and stop there. The game shouldn't stop.
+The existing catch wrapped the entire event handling, so if `recordLatency()` blew up inside it, the event handling would be caught and skipped along with it. A metric failure should just log a message. It shouldn't stop the game.
 
 ## Backpressure metrics: why XLEN isn't lag
 
@@ -135,7 +135,7 @@ XLEN in ZZOL's architecture:
 
 `XLEN` is the size of the recent history the stream keeps, and it says nothing about how many messages haven't been processed. It can't be used as a lag metric.
 
-That means giving up on getting lag from the Redis side. There is another place that shows whether messages are really backing up, though: the thread pool queue inside the JVM.
+So I have to give up on getting lag from Redis. But the thread pool queue inside the JVM does show whether messages are really backing up.
 
 If `EventDispatcher` reads a message from Redis and can't process it right away, the task piles up in the work queue of the `ThreadPoolTaskExecutor`. An empty queue means the system has room to spare. A filling queue means processing can't keep up with publishing. This is the actual backpressure.
 
@@ -154,7 +154,7 @@ I registered the thread pool queue depth and the active thread count as Gauges. 
 
 For reference, Micrometer's `ExecutorServiceMetrics.monitor()` collects the standard thread pool metrics, like queue size, active threads, and completed task count, in one line. This time I registered the Gauges myself so I could tag them per stream and tell which stream's pool was saturated, but if the standard metrics are enough, `ExecutorServiceMetrics` is the simpler choice.
 
-So if `XLEN` isn't lag, why keep collecting it? To check that the stream's `MAXLEN` trimming works as expected. **I redefined it as a system health check Gauge that confirms the stream stays within its length limit, and stopped treating it as a lag metric.**
+Then why keep collecting `XLEN` at all? I kept it to check that the stream's `MAXLEN` trimming works as expected. **I redefined it as a system health check Gauge that confirms the stream stays within its length limit, and stopped treating it as a lag metric.**
 ### Why the thread pool queue is the real risk signal
 
 In ZZOL's stream config, 3 of the 5 streams (`room`, `minigame`, `racinggame`) share a thread pool named `concurrent`. This pool's queue capacity is 1024.
@@ -177,7 +177,7 @@ Monitoring the thread pool queue depth lets me catch this before it happens. I c
 
 The WebSocket rate limiter drops messages beyond 20 per second per session. The drop is silent: the interceptor just returns `null`. As I covered in [[rate_limiting]], if a rate limiter meant to protect the server sent an error response for every excess message, it would tie up the outbound threads and defeat its own purpose.
 
-The problem was that I didn't know how often drops were happening. To judge whether a threshold of 20 is right, I need to know the actual drop rate. A drop rate of 0.1% means the threshold has plenty of headroom, and 20% means it's catching normal users too.
+But I didn't know how often drops were happening. To judge whether a threshold of 20 is right, I need to know the actual drop rate. A drop rate of 0.1% means the threshold has plenty of headroom, and 20% means it's catching normal users too.
 
 I added a Micrometer Counter to `tryAcquire()` in `WebSocketRateLimiter`. It only increments when the result is false, so there's no extra cost for normal traffic.
 
@@ -213,7 +213,7 @@ I added `countByState(RoomState)` and `totalCount()` to `MemoryRoomRepository`, 
 
 ## Performance impact
 
-If the monitoring code puts load on the service itself, it defeats the purpose. Here is the added cost, item by item.
+If the monitoring code puts load on the service itself, it defeats the purpose. I went through the added cost item by item.
 
 ||Added cost|Frequency|Impact|
 |---|---|---|---|
@@ -244,8 +244,8 @@ Monitoring is worth more for spotting the warning signs before something breaks 
 
 When choosing what to measure, look first at what the existing code already has. `BaseEvent.timestamp()` recorded the publish time on every event, but nothing used that value at consume time. Measuring E2E latency took one added line because I used data that was already there, without adding any new infrastructure.
 
-Designing metrics requires understanding the structure of your own system. With `fromStart()` and `MAXLEN` trimming and no consumer groups, `XLEN` is only the size of the stream's history. If you mistake it for lag, you end up with a dashboard that says "healthy" even when the consumer is dead. Actual backpressure shows up in the thread pool queue.
+To design a metric, you have to understand how your own system works. With `fromStart()` and `MAXLEN` trimming and no consumer groups, `XLEN` is only the size of the stream's history. If you mistake it for lag, you end up with a dashboard that says "healthy" even when the consumer is dead. Actual backpressure shows up in the thread pool queue.
 
-Metric collection code is a side feature, and if it fails, the core business logic shouldn't go down with it. Like isolating metric recording in its own try-catch in `EventDispatcher`, it's important to keep failures in the observability layer from spreading into the business layer.
+Metric collection code is a side feature, and if it fails, the core business logic shouldn't go down with it. I isolated metric recording in `EventDispatcher` in its own try-catch for the same reason: a failure in the observability layer shouldn't spread into the business layer.
 
-Finally, the domain metric (active rooms by state) explains what's behind the system metrics. When there's a latency spike or the queue fills up, checking whether the number of PLAYING rooms is rising at the same time answers the "why" right away. System metrics alone only show the symptom, and the domain metric is what shows the cause.
+Finally, the domain metric (active rooms by state) explains what's behind the system metrics. When there's a latency spike or the queue fills up, checking whether the number of PLAYING rooms is rising at the same time answers the "why" right away. System metrics alone only show the symptom; to see the cause I need the domain metric too.

@@ -20,7 +20,7 @@ It ran in 3 sessions, and in each session the conversation went wherever it went
 ### Studying
 This was one of the things I'd been worrying about lately. Put a bit abstractly, it was "Is this the right way to study?" The reason was that I'd seen a lot of people around me who were having a great time going deep into some technology or concept, completely absorbed in the technology itself. Seeing that, I often wondered whether the way I study was wrong.
 
-Until now I had picked up and studied concepts and technologies as I needed them while solving some problem, and because of that it felt like I had only built up knowledge that was wide but shallow. Right when I was worrying about this, one of the alumni told me there's no problem at all as long as your fundamentals are solid. They had been completely absorbed in big data themselves at one point, and now everyone uses it. Tech trends change all the time, so what you need is to know how to keep up with them.
+Until now I had picked up and studied concepts and technologies as I needed them while solving some problem, and because of that it felt like I had only built up knowledge that was wide but shallow. Right when I was worrying about this, one of the alumni told me there's no problem at all as long as your fundamentals are solid. They had been completely absorbed in big data themselves at one point, and now everyone uses it. Tech trends change all the time, so you just need to know how to keep up with them.
 
 I also heard that nothing keeps you as motivated as studying that started out of need, and that was a bit of a relief. At least I hadn't gone off track. Still, I don't want to end up a generalist, so I did think I should hurry up and find an area I can be good at as I keep studying.
 
@@ -35,7 +35,7 @@ Reading books you never got around to, thinking a lot, getting to know yourself 
 ![[Pasted image 20241202230437.png]]
 Apparently so. I hadn't been discharged for long and didn't know the club was in this state, but it seems there are fewer active members than I thought. The alumni said the same thing had happened before and there was nothing to worry about, but the executive board seemed to have plenty of worries of its own.
 
-From what I can see, there aren't many juniors and seniors to lead the club because they're the COVID years. When I was a freshman, I joined all sorts of things because I saw juniors and seniors who were active. Now, with no upperclassmen around, the younger students aren't taking part either, which is a shame. It's a club I care about a lot, so I hope it finds a way to keep going.
+From what I can see, there aren't many juniors and seniors to lead the club because they entered during COVID. When I was a freshman, I joined all sorts of things because I saw juniors and seniors who were active. Now, with no upperclassmen around, the younger students aren't taking part either, which is a shame. It's a club I care about a lot, so I hope it finds a way to keep going.
 
 ### Looking back on 2024 Now and Then
 ![[Pasted image 20241203000143.png]]

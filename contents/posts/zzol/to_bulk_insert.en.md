@@ -59,7 +59,7 @@ Peak Time Scenario (12:50 ~ 13:10)
 
 We were using the Spring Boot default for the HikariCP connection pool size (maximum-pool-size=10). While 10 transactions hold all 10 connections and run 18 queries each, every other request can't get a connection. Once the default connectionTimeout of 30 seconds passes, exceptions are thrown, Tomcat threads (max=200) block, and the failure cascades until the whole service stops responding.
 
-What matters is **how long a single transaction holds a connection**. Fewer queries means a shorter hold time, and a shorter hold time lowers the risk of exhausting the pool. Whether it's SELECT or INSERT, the goal is to cut down the number of network round trips.
+The number to watch is **how long a single transaction holds a connection**. Fewer queries means a shorter hold time, and a shorter hold time lowers the risk of exhausting the pool. For SELECT and INSERT alike, the fix is to make fewer network round trips.
 
 ## From 9 SELECTs to 1 - fetching many rows with an IN clause
 
@@ -101,7 +101,7 @@ Hibernate: insert into mini_game_result (...) values (?, ?, ?, ?, ?, ?)
 ...
 ```
 
-The 9 separate INSERTs were still there in the log. The "save everything at once" in `saveAll()` refers to **a single call**, and doesn't mean **a single query**.
+The 9 separate INSERTs were still there in the log. In `saveAll()`, "save everything at once" means **one call**. It says nothing about **one query**.
 
 The cause is the PK strategy of `MiniGameResultEntity`.
 
@@ -222,6 +222,6 @@ A transaction that used to run 18 queries one after another now runs only 2 and 
 
 With the IDENTITY strategy, batch INSERT doesn't happen even if you use `saveAll()`, because Hibernate runs the INSERT immediately at `persist()` time to get the PK. You can get around this with `JdbcTemplate.batchUpdate()`, but you only get a multi-row INSERT if MySQL Connector/J's `rewriteBatchedStatements=true` is set as well.
 
-When reducing DB load, you have to look at the SELECTs along with the INSERTs. If you bring the INSERTs from 9 down to 1 and leave the 9 SELECTs alone, you've only solved half the problem. By applying the IN clause lookup and the bulk INSERT together, I compressed 18 round trips into 2.
+When reducing DB load, you have to look at the SELECTs along with the INSERTs. If you bring the INSERTs from 9 down to 1 and leave the 9 SELECTs alone, you've only solved half the problem. By applying the IN clause lookup and the bulk INSERT together, I cut 18 round trips down to 2.
 
-The decision to give up JPA features should be based on what the target data is like. For append-only data that's written once and never modified, giving up the benefits of the persistence context costs little. This isn't something to apply to every entity; look at the write pattern and decide.
+The decision to give up JPA features should be based on what the target data is like. For append-only data that's written once and never modified, giving up the benefits of the persistence context costs little. It doesn't apply to every entity. You have to look at the write pattern and decide.

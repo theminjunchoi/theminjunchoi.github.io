@@ -65,7 +65,7 @@ SessionDisconnectEvent is published
 ```
 Out of these, I first implemented player removal in postSend. But that wasn't using the interceptor for what it is meant for, and it runs earlier than the point where Spring decides the TCP socket has closed, so I thought it might break consistency. Also, not long ago I found a problem where, if the browser was force-closed, the client never got to send a Disconnect frame, the TCP connection just dropped, and the player was never removed from the room.
 
-So I looked further. Once the TCP socket is fully closed, Spring detects the STOMP disconnection internally and publishes a SessionDisconnectEvent automatically. I decided that catching this event and removing the player from the room there was handling it at a more appropriate point.
+So I looked further. Once the TCP socket is fully closed, Spring detects the STOMP disconnection internally and publishes a SessionDisconnectEvent automatically. I decided it was a better point to handle this, so I catch that event and remove the player from the room there.
 
 ## First try: what if we only add reconnection in the client code?
 On the server, as described above, we removed the player from the room as soon as a Disconnect was detected.
@@ -105,7 +105,7 @@ public void schedulePlayerRemoval(String playerKey, String sessionId, String rea
 }
 ```
 
-So even if a user switches apps for a moment, the player stays in the room. While they are briefly away like that, the host can't start the game.
+So even if a user switches apps for a moment, the player stays in the room. In exchange, I made it so the host can't start the game while someone is briefly away like that.
 
 ## TODO
 A WebSocket connection also drops when the network connection type changes, and a new session id is issued. Unlike switching apps, some of these situations are out of the user's control, so I think this issue should be dealt with first.

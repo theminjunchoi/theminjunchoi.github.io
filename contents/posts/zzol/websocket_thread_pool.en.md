@@ -59,7 +59,7 @@ I raised the thread count through 2, 4, 8, 16, 32, and 64 and measured max respo
 
 Looking at 373 TPS, the closest to the 325 target, 2 threads gave 7,780ms, which is effectively unusable. Raising it to 8 brings it down to 235ms, and 32 gets it to 113ms.
 
-What stands out here is that **it gets slower starting at 64 threads**. At 373 TPS, 32 threads gave 113ms, but 64 threads went up to 193ms. At 513 TPS, 64 threads (3,883ms) was more than twice as slow as 32 threads (1,747ms).
+But **from 64 threads on, it gets slower**. At 373 TPS, 32 threads gave 113ms, but 64 threads went up to 193ms. At 513 TPS, 64 threads (3,883ms) was more than twice as slow as 32 threads (1,747ms).
 
 Running 64 threads on an instance with 2 vCPUs means a thread-to-core ratio of 32:1. Only 2 can actually run at the same time, but 64 threads are competing for the CPU. Several kinds of overhead pile up at this point. CPU contention makes each thread wait longer, CPU caches get invalidated every time threads are swapped, which increases cache misses, and the cost of the OS scheduler managing 64 threads grows too. The 32 → 64 step was where the sum of this overhead outweighed the benefit of parallelism from adding threads.
 
@@ -85,7 +85,7 @@ At 1400 TPS, the closest to the 1600 target, both 16 threads (96ms) and 32 threa
 
 This is the same thing that happened with inbound, except the crossover point is lower for outbound. Inbound flipped at 64 threads, while outbound already starts to flip at 32.
 
-My guess at the reason: outbound messages are mostly broadcasts, so each message takes little time to handle (serialize → send). The shorter each task is, the more often threads switch, and the more often CPU contention and cache invalidation happen. Even on the same 2 vCPUs, the best thread count depends on what kind of work the threads are doing.
+My guess is that outbound messages are mostly broadcasts, so each message takes little time to handle (serialize → send). The shorter each task is, the more often threads switch, and the more often CPU contention and cache invalidation happen. Even on the same 2 vCPUs, the best thread count depends on what kind of work the threads are doing.
 
 **Conclusion: 16 outbound threads.** It stays under 100ms at the target TPS (1600) and holds up under high load (2800 to 4200 TPS).
 

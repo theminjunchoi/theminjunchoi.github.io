@@ -25,11 +25,11 @@ ZzolBot's diagnoses are produced by an LLM. And a system that depends on an LLM 
 
 **Change one line of the prompt or one model version, and quality can quietly get worse (a regression) without any signal.** With code, that gets caught by a compile error or a failing test. But a quality drop like "the bot used to point at the outbox and now only looks at Redis and says everything is fine" happens quietly, without a single red line.
 
-And the only verification I had at that point was asking a few questions by hand and eyeballing the answers: "Hmm, seems to work?" That's going on gut feeling. I had already been through one case where a change in diagnosis order changed the conclusion too (the problem I fixed by making the order deterministic in [[zzolbot]]), so leaving future changes to gut feeling made me uneasy. Before working on the bot in earnest, I decided to build an evaluation baseline first.
+And the only verification I had at that point was asking a few questions by hand and eyeballing the answers: "Hmm, seems to work?" That's just gut feeling. I had already been through one case where a change in diagnosis order changed the conclusion too (the problem I fixed by making the order deterministic in [[zzolbot]]), so leaving future changes to gut feeling made me uneasy. Before working on the bot in earnest, I decided to build an evaluation baseline first.
 
 Put in one sentence, the problem was this.
 
-> **When I change the bot, I want to know from numbers, and not from gut feeling, whether diagnosis quality went up or down.**
+> **When I change the bot, I want a number that tells me whether diagnosis quality went up or down.**
 
 ## How do you turn "seems to work" into a score?
 
@@ -41,14 +41,14 @@ I considered three approaches.
 
 **Option 3: freeze only the external data the bot takes in, and call the LLM live.** This is what I went with.
 
-The key point was this: **when I change the bot, what changes is the LLM's reasoning. The data it reads stays the same.** So in an evaluation, what should be frozen is "the external data the bot checks", and what should stay variable is "the LLM's reasoning".
+**When I change the bot, I change the LLM's reasoning, and the data it reads stays the same.** So in an evaluation, what should be frozen is "the external data the bot checks", and what should stay variable is "the LLM's reasoning".
 
 For each scenario, I **freeze all the data the bot receives from outside (things like Loki logs and Redis state)** while working on that question, and during evaluation, when the bot calls a tool, it gets the frozen value back instead of hitting the real system. **The LLM (Gemini), on the other hand, is called for real.** That way:
 
 - The input (external data) is frozen, so **the conditions are the same every time**, and the score doesn't move with the data.
 - The LLM is live, so **the effect of changing the prompt or model shows up directly in the score.**
 
-I wasn't trying to control the LLM. Taming it so that it gives the same answer every time is impossible to begin with. What I needed was to put the before and after versions under the same conditions and compare them, and freezing the external data is there to make that comparison possible.
+Taming the LLM so that it gives the same answer every time is impossible to begin with, and I didn't try. I only needed to run the before and after versions under the same conditions and compare them. Freezing the external data is for that comparison.
 
 > What if I froze the LLM too? That would make a complete regression test, but I'd lose exactly what I wanted to see: the effect of changing the prompt or model. So I froze only the external data and kept the LLM live.
 
@@ -102,7 +102,7 @@ private ToolExecutionResult resolve(ToolCallItem call) {
 
 The only change to the existing `ask` was making it delegate to "live execution + session persistence". The controller and production behavior weren't touched. Evaluation runs the same diagnosis loop, injecting only a **frozen source** and a **non-persisting sink**. Because of that, evaluation doesn't pollute the production diagnosis history (`zzolbot_session`) either.
 
-This brings an interesting signal along with it. When the bot calls a tool that isn't in the frozen external data, `missingCount` goes up. That means "this scenario doesn't cover enough of what the bot actually does", which is a hint for where to strengthen the scenario.
+This also gives an interesting signal. When the bot calls a tool that isn't in the frozen external data, `missingCount` goes up. That means "this scenario doesn't cover enough of what the bot actually does", which is a hint for where to strengthen the scenario.
 
 ### Grading goes to another LLM
 
@@ -184,8 +184,8 @@ While building the eval harness, my thinking changed at one point.
 
 At first I thought of **reproducibility** as "the same question always gets the same answer". On top of an LLM, that's close to impossible by nature. Live data changes, and Gemini isn't fully deterministic even with a seed. If you hang on to that, you never get anywhere.
 
-So I changed what I meant by reproducibility. **Instead of "get the same answer again", it became "make two versions comparable under the same conditions".** By freezing only the external data, I didn't get perfect determinism, but I did get comparability. And for improving an operations bot, comparability was what I actually needed.
+So I changed what I meant by reproducibility. **It used to mean getting the same answer again. Now it means being able to compare two versions under the same conditions.** Freezing only the external data didn't give me perfect determinism, but it gave me comparability, and comparability is what I needed to improve the operations bot.
 
 One more thing. When I first built ZzolBot, the biggest thing I took away was that "what an operations bot needs is safe boundaries more than a better model". After building the eval harness, I'd add one line to that: **to trust the bot, you have to be able to measure whether it's doing its job.** If the diagnosis bot is "an LLM that watches over operations", the eval harness is "something that watches whether that LLM is watching properly".
 
-**Turning the LLM's output into quantitative scores** instead of impressions in natural language was the biggest change that let me improve the operations bot with data instead of gut feeling.
+The biggest change was **turning the LLM's output into quantitative scores** instead of natural-language impressions. Now I can improve the operations bot based on data.

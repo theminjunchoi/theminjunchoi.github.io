@@ -63,7 +63,7 @@ That's when I decided to split the thread pool. The question was what to split i
 
 ### Splitting criteria: two questions
 
-My first thought was simply to give more threads to the high-frequency stream. But adding threads for racing taps does nothing about starvation as long as `room:join` still shares the same pool. What I actually needed was **isolation between pools**, and the thread count was secondary.
+My first thought was simply to give more threads to the high-frequency stream. But adding threads for racing taps does nothing about starvation as long as `room:join` still shares the same pool. Changing thread counts couldn't fix it. The pools had to be **isolated** from each other.
 
 I used two questions to decide which pool each stream gets.
 
@@ -303,7 +303,7 @@ First, ZZOL's events are user actions during a game. They're real-time interacti
 
 Second, I considered `CallerRunsPolicy`, but it has a side effect. With `CallerRunsPolicy`, when the queue is full, the thread that submitted the event (the caller) runs it itself. Here the caller is the polling thread of `StreamMessageListenerContainer`, and if that thread gets stuck processing an event, polling stops for the other streams as well. An overload on one stream would cascade and block message delivery on the other streams.
 
-That said, rejected events aren't lost for good. The messages are still in the Redis Stream, and if the Container restarts they are read again, as long as they're within the MAXLEN of 100. Processing is idempotent, so reprocessing is safe. I didn't keep AbortPolicy on the assumption that dropping events is acceptable. I kept it because Redis Stream already holds on to the messages, so there's no need to build a separate DLQ at the application level.
+That said, rejected events aren't lost for good. The messages are still in the Redis Stream, and if the Container restarts they are read again, as long as they're within the MAXLEN of 100. Processing is idempotent, so reprocessing is safe. So I kept AbortPolicy because Redis Stream already holds on to the messages and I don't need to build a separate DLQ at the application level.
 
 ## Summary
 

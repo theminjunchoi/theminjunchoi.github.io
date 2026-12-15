@@ -9,7 +9,7 @@ tags:
   - MDC
 series: ZZOL Dev Log
 ---
-Every user action in ZZOL goes through Redis Stream. A request that comes in over WebSocket is published to a Redis Stream, consumed by a separate thread pool, and only then does the game logic run. This setup had one problem: I couldn't follow a user request from start to finish as a single trace.
+Every user action in ZZOL goes through Redis Stream. A request that comes in over WebSocket is published to a Redis Stream, consumed by a separate thread pool, and only then does the game logic run. This setup had one problem. I couldn't follow a user request from start to finish as a single trace.
 
 ## Why distributed tracing matters
 
@@ -53,7 +53,7 @@ HTTP requests were logged fine. Spring Boot Actuator opens an Observation for HT
 
 On the consumer thread the traceId is empty. In Tempo, too, only the WebSocket inbound segment is visible, and the business logic after it disappears from the trace.
 
-When a user says "I tapped and the response was slow," I could trace things up to the WebSocket entry point, but not the consumer side where the game logic actually runs. The segment where problems actually happen was the one I couldn't trace.
+When a user says "I tapped and the response was slow," I could trace things up to the WebSocket entry point, but not the consumer side where the game logic actually runs. I couldn't trace the very part where the problems were happening.
 
 ## Why it breaks
 
@@ -187,7 +187,7 @@ try {
 }
 ```
 
-With this, the traceId shows up in the logs, but not in Tempo. Putting a value in the MDC and opening a Micrometer Tracing span are two different things. The MDC is only the logging framework's `ThreadLocal` store; to send trace data to Tempo, an OpenTelemetry span has to be created. Setting the MDC by hand is only half a fix: the trace is "visible in logs but not in Tempo."
+With this, the traceId shows up in the logs, but not in Tempo. Putting a value in the MDC and opening a Micrometer Tracing span are two different things. The MDC is only the logging framework's `ThreadLocal` store; to send trace data to Tempo, an OpenTelemetry span has to be created. Setting the MDC by hand is a half fix that shows the trace in the logs but not in Tempo.
 
 So I wrote a `TracerProvider` that creates spans through Micrometer's `Tracer` API.
 
@@ -251,7 +251,7 @@ sequenceDiagram
     TR->>MDC: MDC.remove("traceId")
 ```
 
-The key piece is `tracer.withSpan(span)`. This call returns a `SpanInScope` and does two things internally: it sets traceId/spanId in the MDC, and it registers the span in the OpenTelemetry Context. Because it's wrapped in `try-with-resources`, it only applies within `task.run()` and is cleaned up automatically when the block exits. Calling `span.end()` in `finally` ends the span and sends it to Tempo.
+The important call is `tracer.withSpan(span)`. It returns a `SpanInScope` and does two things internally: it sets traceId/spanId in the MDC, and it registers the span in the OpenTelemetry Context. Because it's wrapped in `try-with-resources`, it only applies within `task.run()` and is cleaned up automatically when the block exits. Calling `span.end()` in `finally` ends the span and sends it to Tempo.
 
 When `traceInfo.traceable()` is false (the traceId is an empty string), no span is created and the task runs right away. Creating empty spans even for events made in contexts without an Observation would just pile up useless data in Tempo.
 
