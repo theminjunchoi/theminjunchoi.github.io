@@ -2,7 +2,7 @@
 title: mobile spirometry 관련 논문
 date: 2024-11-17 12:35:24
 updated: 2025-07-10 15:54:38
-publish: true
+publish: false
 tags:
   - 폐음연구
   - 학부연구생
