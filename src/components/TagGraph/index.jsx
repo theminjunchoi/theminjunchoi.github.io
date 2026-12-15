@@ -10,6 +10,7 @@ import React, {
 import ReactDOM from "react-dom"
 import styled, { ThemeContext } from "styled-components"
 import { navigate } from "gatsby"
+import { localize, useLang } from "utils/i18n"
 import {
   forceSimulation,
   forceLink,
@@ -100,6 +101,7 @@ const buildGraph = (posts, tags) => {
    ──────────────────────────────────────────────────── */
 const GraphCanvas = forwardRef(({ graphData, fullscreen }, ref) => {
   const theme = useContext(ThemeContext)
+  const postsPath = localize("/posts/", useLang())
   const canvasRef = useRef(null)
   const colorsRef = useRef(theme.colors)
   const apiRef = useRef(null)
@@ -444,7 +446,7 @@ const GraphCanvas = forwardRef(({ graphData, fullscreen }, ref) => {
         const n = nodeAt(x, y)
         if (n) {
           if (n.type === "post") navigate(n.slug)
-          else navigate(`/posts?q=${n.tag}`)
+          else navigate(`${postsPath}?q=${encodeURIComponent(n.tag)}`)
         }
       }
       if (pointer.dragNode) {

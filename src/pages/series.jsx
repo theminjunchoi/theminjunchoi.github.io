@@ -3,9 +3,10 @@ import { flow, map, groupBy, sortBy, filter, reverse } from "lodash/fp"
 import styled from "styled-components"
 import SEO from "components/SEO"
 import { graphql, Link, navigate } from "gatsby"
+import { localize } from "utils/i18n"
 import Layout from "components/Layout"
 import PageHeader from "components/PageHeader"
-import { title, description, siteUrl } from "../../gatsby-meta-config"
+import { title, description } from "../../gatsby-meta-config"
 import {
   cardHover,
   cardTitleHover,
@@ -214,9 +215,9 @@ const PREVIEW_LIMIT = 3
 
 /* ── Component ───────────────────────────────────────── */
 
-const SeriesCard = ({ series, index }) => {
+const SeriesCard = ({ series, index, lang }) => {
   const { name, ordered, count, rangeStart, rangeEnd, topTags } = series
-  const path = `/series/${name.replace(/\s/g, "-")}`
+  const path = localize(`/series/${name.replace(/\s/g, "-")}`, lang)
   const previewPosts = ordered.slice(0, PREVIEW_LIMIT)
   const remaining = count - previewPosts.length
 
@@ -240,7 +241,7 @@ const SeriesCard = ({ series, index }) => {
         {topTags.length > 0 && (
           <TagRow>
             {topTags.map(tag => (
-              <Chip key={tag} to={`/posts?q=${encodeURIComponent(tag)}`}>
+              <Chip key={tag} to={`${localize("/posts/", lang)}?q=${encodeURIComponent(tag)}`}>
                 {tag}
               </Chip>
             ))}
@@ -264,7 +265,8 @@ const SeriesCard = ({ series, index }) => {
   )
 }
 
-const SeriesPage = ({ data }) => {
+const SeriesPage = ({ data, pageContext }) => {
+  const { lang } = pageContext
   const posts = data.allMarkdownRemark.nodes
   const seriesList = flow(
     map(post => ({ ...post.frontmatter, slug: post.fields.slug })),
@@ -301,7 +303,7 @@ const SeriesPage = ({ data }) => {
 
   return (
     <Layout maxWidth="1180px">
-      <SEO title={title} description={description} url={siteUrl} />
+      <SEO title={title} description={description} path="/series/" lang={lang} />
 
       <PageHeader
         eyebrow="/ series · longform"
@@ -312,7 +314,7 @@ const SeriesPage = ({ data }) => {
 
       <SeriesListWrapper>
         {seriesList.map((series, i) => (
-          <SeriesCard key={series.name} series={series} index={i} />
+          <SeriesCard key={series.name} series={series} index={i} lang={lang} />
         ))}
       </SeriesListWrapper>
     </Layout>
@@ -322,13 +324,19 @@ const SeriesPage = ({ data }) => {
 export default SeriesPage
 
 export const pageQuery = graphql`
-  query {
+  query SeriesPage($lang: String) {
     site {
       siteMetadata {
         title
       }
     }
-    allMarkdownRemark(sort: { fields: [frontmatter___date], order: DESC }) {
+    allMarkdownRemark(
+      sort: { frontmatter: { date: DESC } }
+      filter: {
+        frontmatter: { publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
+    ) {
       group(field: frontmatter___tags) {
         fieldValue
         totalCount

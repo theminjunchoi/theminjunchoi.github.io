@@ -8,7 +8,7 @@ import SEO from "components/SEO"
 import PostList from "components/PostList"
 import VerticalSpace from "components/VerticalSpace"
 
-import { title, description, siteUrl } from "../../gatsby-meta-config"
+import { title, description } from "../../gatsby-meta-config"
 import pluralize from "utils/pluralize"
 
 const PostsCount = styled.p`
@@ -24,7 +24,8 @@ const PostsCount = styled.p`
 `
 
 
-const AllPage = ({ data }) => {
+const AllPage = ({ data, pageContext }) => {
+  const { lang } = pageContext
   const posts = data.allMarkdownRemark.nodes
 
   if (posts.length === 0) {
@@ -39,7 +40,7 @@ const AllPage = ({ data }) => {
 
   return (
     <Layout>
-        <SEO title={title} description={description} url={siteUrl} />
+        <SEO title={title} description={description} path="/all/" lang={lang} />
         <VerticalSpace size={48} />
         <PostsCount>{pluralize(posts.length, "post")}</PostsCount>
         <PostList postList={posts} />
@@ -50,13 +51,19 @@ const AllPage = ({ data }) => {
 export default AllPage
 
 export const pageQuery = graphql`
-  query {
+  query AllPage($lang: String) {
     site {
       siteMetadata {
         title
       }
     }
-    allMarkdownRemark(sort: { fields: [frontmatter___date], order: DESC }) {
+    allMarkdownRemark(
+      sort: { frontmatter: { date: DESC } }
+      filter: {
+        frontmatter: { publish: { eq: true } }
+        fields: { lang: { eq: $lang } }
+      }
+    ) {
       group(field: frontmatter___tags) {
         fieldValue
         totalCount
