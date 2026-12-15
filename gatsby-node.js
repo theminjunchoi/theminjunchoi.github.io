@@ -92,7 +92,7 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
 }
 
 // Every listing page under src/pages also gets an /en/ twin; queries filter on $lang.
-const SINGLE_LANG_PAGES = /^\/(404|dev-404-page|about)/
+const SINGLE_LANG_PAGES = /^\/(404|dev-404-page)/
 
 exports.onCreatePage = ({ page, actions }) => {
   if (page.context.lang || SINGLE_LANG_PAGES.test(page.path)) return

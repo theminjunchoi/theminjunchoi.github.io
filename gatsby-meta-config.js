@@ -25,7 +25,6 @@ module.exports = {
     // resume: "https://theminjunchoi.github.io/",
     // link: "https://solved.ac/profile/mj043000",
   },
-  useAbout: true,
   giscus: {
     repo: "theminjunchoi/theminjunchoi.github.io",
     type: "pathname",
