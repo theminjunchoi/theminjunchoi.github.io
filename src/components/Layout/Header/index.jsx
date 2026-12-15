@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import styled, { useTheme } from "styled-components"
-import { Link } from "gatsby"
+import { Link, navigate } from "gatsby"
 import { title } from "../../../../gatsby-meta-config"
 import { useLocation } from "@reach/router"
 import { FaSun, FaMoon } from "react-icons/fa"
@@ -83,37 +83,54 @@ const NavLink = styled.span`
   }
 `
 
-const Actions = styled.div`
+const Controls = styled.div`
+  justify-self: end;
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  height: 32px;
+  padding: 3px;
+  border-radius: ${props => props.theme.radius.pill};
+  background-color: ${props => props.theme.colors.background};
+  box-shadow: inset 0 0 0 1px ${props => props.theme.colors.divider};
 
   @media (max-width: ${props => props.theme.bp.xs}) {
-    gap: 2px;
     margin-left: 6px;
   }
+`
+
+const ControlDivider = styled.span`
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  background-color: ${props => props.theme.colors.border};
+  opacity: 0.7;
 `
 
 const IconButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: none;
-  border-radius: ${props => props.theme.radius.md};
+  border-radius: ${props => props.theme.radius.pill};
   background: transparent;
   cursor: pointer;
-  transition: all ${props => props.theme.transition.fast};
+  transition: background-color ${props => props.theme.transition.fast};
 
   &:hover {
-    background-color: ${props => props.theme.colors.background};
+    background-color: ${props => props.theme.colors.bodyBackground};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${props => props.theme.colors.activatedBorder};
+    outline-offset: 1px;
   }
 
   & svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
   }
 
   & svg path {
@@ -156,30 +173,39 @@ const IconRail = styled.div`
   }
 `
 
+const SLIDE_MS = 180
+const LANG_LABELS = { ko: "KO", en: "EN" }
+const SWITCH_HINT = { ko: "한국어로 읽기", en: "Read in English" }
+const CURRENT_HINT = { ko: "한국어로 보는 중", en: "Reading in English" }
+
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+
 const LangSwitch = styled.nav`
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 30px;
-  padding: 3px;
-  border-radius: ${props => props.theme.radius.pill};
-  background-color: ${props => props.theme.colors.background};
-  box-shadow: inset 0 0 0 1px ${props => props.theme.colors.divider};
+  height: 26px;
 
   &::before {
     content: "";
     position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc(50% - 3px);
+    inset: 0 auto 0 0;
+    width: 50%;
     border-radius: ${props => props.theme.radius.pill};
     background-color: ${props => props.theme.colors.bodyBackground};
     box-shadow: 0 1px 2px ${props => props.theme.colors.headerShadow},
       0 0 0 1px ${props => props.theme.colors.divider};
     transform: translateX(${props => (props.$lang === "en" ? "100%" : "0")});
-    transition: transform ${props => props.theme.transition.base}
-      cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      transition: none;
+    }
   }
 `
 
@@ -189,7 +215,7 @@ const LangOption = styled(Link)`
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
+  min-width: 34px;
   padding: 0 8px;
   border-radius: ${props => props.theme.radius.pill};
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -212,14 +238,11 @@ const LangOption = styled(Link)`
   }
 
   @media (max-width: ${props => props.theme.bp.xs}) {
-    min-width: 24px;
+    min-width: 26px;
     padding: 0 5px;
     font-size: 10px;
   }
 `
-
-const LANG_LABELS = { ko: "KO", en: "EN" }
-const LANG_NAMES = { ko: "한국어", en: "English" }
 
 const Header = ({ toggleTheme, alternatePath }) => {
   const theme = useTheme()
@@ -232,6 +255,20 @@ const Header = ({ toggleTheme, alternatePath }) => {
   const otherPath =
     alternatePath || localize(basePath, lang === "en" ? "ko" : "en")
   const hrefFor = target => (target === lang ? location.pathname : otherPath)
+
+  const [shownLang, setShownLang] = useState(lang)
+  useEffect(() => setShownLang(lang), [lang])
+
+  // Let the thumb slide before leaving the page; modified clicks keep browser defaults.
+  const switchTo = (e, target) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    e.preventDefault()
+    if (target === lang) return
+    setShownLang(target)
+    const go = () => navigate(otherPath)
+    if (reducedMotion()) go()
+    else setTimeout(go, SLIDE_MS)
+  }
 
   const isActive = path => {
     if (path === "/") return basePath === "/"
@@ -275,24 +312,28 @@ const Header = ({ toggleTheme, alternatePath }) => {
           </a>
         </NavLinks>
 
-        <Actions>
-          <LangSwitch aria-label="Language" $lang={lang}>
+        <Controls>
+          <LangSwitch aria-label={lang === "en" ? "Language" : "언어"} $lang={shownLang}>
             {["ko", "en"].map(target => (
               <LangOption
                 key={target}
                 to={hrefFor(target)}
                 hrefLang={target}
                 lang={target}
-                title={LANG_NAMES[target]}
+                title={target === lang ? CURRENT_HINT[target] : SWITCH_HINT[target]}
                 aria-current={target === lang ? "true" : undefined}
-                $active={target === lang}
-                onClick={e => target === lang && e.preventDefault()}
+                $active={target === shownLang}
+                onClick={e => switchTo(e, target)}
               >
                 {LANG_LABELS[target]}
               </LangOption>
             ))}
           </LangSwitch>
-          <IconButton onClick={toggleTheme} aria-label="Toggle dark mode">
+          <ControlDivider aria-hidden="true" />
+          <IconButton
+            onClick={toggleTheme}
+            aria-label={lang === "en" ? "Toggle dark mode" : "다크 모드 전환"}
+          >
             <ToggleWrapper>
               <IconRail theme={theme.name}>
                 <FaSun />
@@ -300,7 +341,7 @@ const Header = ({ toggleTheme, alternatePath }) => {
               </IconRail>
             </ToggleWrapper>
           </IconButton>
-        </Actions>
+        </Controls>
       </Inner>
     </HeaderWrapper>
   )
