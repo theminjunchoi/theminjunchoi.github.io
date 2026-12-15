@@ -18,7 +18,7 @@ const SEO = ({ title, description, url, lang = "ko", path, alternates }) => {
       <meta property="og:url" content={self} />
       <meta property="og:title" content={title} />
       <meta property="og:locale" content={lang === "en" ? "en_US" : "ko_KR"} />
-      <meta property="og:image" content={`${siteUrl}/og-image.png`} />
+      <meta property="og:image" content={`${origin}/og-image.png`} />
       {description && <meta name="description" content={description} />}
       {description && <meta property="og:description" content={description} />}
       {links &&
